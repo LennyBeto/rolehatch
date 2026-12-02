@@ -1,11 +1,16 @@
 # backend/app/api/routes/companies.py
+import uuid  # NEW
+import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import case, func
-from sqlalchemy.exc import IntegrityError
+import httpx  # NEW
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status  # NEW: File, UploadFile
+from sqlalchemy import case, func, or_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.cache import get_cached, get_stale_cached, set_cached_with_stale
+from app.core.config import settings  # NEW
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.billing import EmployerSubscription
@@ -15,10 +20,18 @@ from app.schemas.company_profile import CompanyProfileUpdate
 from app.services import billing
 
 router = APIRouter()
+logger = logging.getLogger("perchrole.companies")
 
 MAX_LOGOS = 12
 MAX_COMPANY_JOBS = 50
+FEATURED_COMPANIES_CACHE_KEY = "companies:featured:v1"
 PROFILE_FIELDS = ("tagline", "about", "website_url", "careers_url", "headquarters", "company_size")
+MAX_LOGO_BYTES = 512 * 1024  # NEW
+LOGO_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}  # NEW
+
+
+def _is_schema_compatibility_error(exc: SQLAlchemyError) -> bool:
+    return getattr(getattr(exc, "orig", None), "pgcode", None) in {"42703", "42P01"}
 
 
 def _company_by_domain(db: Session, domain: str) -> Company | None:
@@ -42,13 +55,57 @@ def _has_company_page(db: Session, domain: str) -> bool:
     return bool(billing.PLANS.get(sub.plan_id, {}).get("company_page"))
 
 
+def _perk_plan_ids(perk: str) -> list[str]:  # NEW: generalises _partner_plan_ids
+    """Plan ids whose billing.PLANS entry has the given perk flag set."""
+    return [plan_id for plan_id, plan in billing.PLANS.items() if plan.get(perk)]
+
+
 def _partner_plan_ids() -> list[str]:
     """Plans that include the homepage hiring-partner logo (driven by billing.PLANS)."""
-    return [plan_id for plan_id, plan in billing.PLANS.items() if plan.get("partner_logo")]
+    return _perk_plan_ids("partner_logo")
+
+
+def subscribed_company_ids(db: Session, perk: str) -> set[uuid.UUID]:
+    """Company IDs whose paid subscription includes the requested perk."""
+    plan_ids = _perk_plan_ids(perk)
+    if not plan_ids:
+        return set()
+    now = datetime.now(timezone.utc)
+    rows = (
+        db.query(EmployerSubscription.company_id)
+        .filter(
+            EmployerSubscription.plan_id.in_(plan_ids),
+            EmployerSubscription.status.in_(["active", "cancelled"]),
+            EmployerSubscription.current_period_end > now,
+            EmployerSubscription.company_id.isnot(None),
+        )
+        .distinct()
+        .all()
+    )
+    return {row.company_id for row in rows}
+
+
+def subscribed_domains(db: Session, perk: str) -> list[str]:  # NEW: shared with newsletter.py
+    """Email domains with a paid-through subscription on a plan that has `perk`."""
+    plan_ids = _perk_plan_ids(perk)
+    if not plan_ids:
+        return []
+    now = datetime.now(timezone.utc)
+    return [
+        s.email_domain.lower()
+        for s in db.query(EmployerSubscription).filter(
+            EmployerSubscription.plan_id.in_(plan_ids),
+            EmployerSubscription.status.in_(["active", "cancelled"]),
+            EmployerSubscription.current_period_end > now,
+            EmployerSubscription.email_domain.isnot(None),
+        ).all()
+    ]
 
 
 def _profile_dict(profile: CompanyProfile | None) -> dict:
-    return {f: getattr(profile, f, None) if profile else None for f in PROFILE_FIELDS}
+    data = {f: getattr(profile, f, None) if profile else None for f in PROFILE_FIELDS}
+    data["logo_url"] = getattr(profile, "logo_url", None) if profile else None  # NEW
+    return data
 
 
 def _job_dict(j: Job, company: Company, now: datetime) -> dict:
@@ -76,40 +133,103 @@ def _job_dict(j: Job, company: Company, now: datetime) -> dict:
 
 @router.get("/featured")
 def get_featured_companies(db: Session = Depends(get_db)):
-    now = datetime.now(timezone.utc)
+    if (cached := get_cached(FEATURED_COMPANIES_CACHE_KEY)) is not None:
+        return cached
 
+    try:
+        return _get_featured_companies(db)
+    except SQLAlchemyError as exc:
+        if (stale := get_stale_cached(FEATURED_COMPANIES_CACHE_KEY)) is not None:
+            logger.warning("Serving stale featured companies after database failure: %s", exc)
+            return stale
+        logger.exception("Featured companies database query failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Featured companies are temporarily unavailable",
+        ) from exc
+
+
+def _get_featured_companies(db: Session):
     # Plans with the partner-logo perk (Enterprise today) get a homepage logo while paid.
-    partner_domains = [
-        s.email_domain
-        for s in db.query(EmployerSubscription).filter(
-            EmployerSubscription.plan_id.in_(_partner_plan_ids()),
-            EmployerSubscription.status.in_(["active", "cancelled"]),
-            EmployerSubscription.current_period_end > now,
-        ).all()
-    ]
+    try:
+        partner_ids = subscribed_company_ids(db, "partner_logo")
+        partner_domains = subscribed_domains(db, "partner_logo")
+    except SQLAlchemyError as exc:
+        if not _is_schema_compatibility_error(exc):
+            raise
+        db.rollback()
+        logger.warning("Subscription data unavailable for featured companies: %s", exc)
+        partner_ids = set()
+        partner_domains = []
 
-    partners = []
+    partner_rows = []
+    partner_filter = []
+    if partner_ids:
+        partner_filter.append(Company.id.in_(partner_ids))
     if partner_domains:
-        partners = (
-            db.query(Company)
+        partner_filter.append(func.lower(Company.domain).in_(partner_domains))
+    if partner_filter:
+        partner_rows = (
+            db.query(Company.id, Company.name, Company.domain)
             .filter(
                 Company.is_active.is_(True),
-                func.lower(Company.domain).in_(partner_domains),
+                or_(*partner_filter),
             )
             .all()
         )
 
-    query = db.query(Company).filter(Company.is_active.is_(True), Company.domain.isnot(None))
-    if partners:
-        query = query.filter(Company.id.notin_([p.id for p in partners]))
+    query = db.query(Company.id, Company.name, Company.domain).filter(
+        Company.is_active.is_(True),
+        Company.domain.isnot(None),
+    )
+    if partner_rows:
+        query = query.filter(Company.id.notin_([p.id for p in partner_rows]))
     others = query.limit(MAX_LOGOS).all()
 
-    ordered = (partners + others)[:MAX_LOGOS]
-    partner_ids = {p.id for p in partners}
-    return [
-        {"name": c.name, "domain": c.domain, "partner": c.id in partner_ids}
+    ordered = (partner_rows + others)[:MAX_LOGOS]
+    partner_ids = {p.id for p in partner_rows}
+
+    logos: dict = {}
+    page_ids: set[uuid.UUID] = set()
+    page_domains: set[str] = set()
+    if partner_ids:
+        try:
+            rows = (
+                db.query(CompanyProfile.company_id, CompanyProfile.logo_url)
+                .filter(CompanyProfile.company_id.in_(list(partner_ids)))
+                .all()
+            )
+            logos = {cid: url for cid, url in rows if url}
+            page_ids = subscribed_company_ids(db, "company_page")
+            page_domains = set(subscribed_domains(db, "company_page"))
+        except SQLAlchemyError as exc:
+            if not _is_schema_compatibility_error(exc):
+                raise
+            db.rollback()
+            logger.warning(
+                "Optional company page/logo data unavailable; apply pending database migrations to enable it"
+            )
+            logos = {}
+            page_ids = set()
+            page_domains = set()
+
+    companies = [
+        {
+            "name": c.name,
+            "domain": c.domain,
+            "partner": c.id in partner_ids,
+            "logo_url": logos.get(c.id),
+            "has_page": c.id in page_ids or (bool(c.domain) and c.domain.lower() in page_domains),
+        }
         for c in ordered
     ]
+    set_cached_with_stale(
+        FEATURED_COMPANIES_CACHE_KEY,
+        companies,
+        ttl_seconds=900,
+        stale_ttl_seconds=3600,
+    )
+    return companies
 
 
 # ── Employer's own company page (literal paths must stay above /{domain}) ──
@@ -155,7 +275,7 @@ def update_my_company_profile(
     if not profile:
         profile = CompanyProfile(company_id=company.id)
         db.add(profile)
-    for field in PROFILE_FIELDS:
+    for field in PROFILE_FIELDS:  # logo_url is deliberately not in here, so PATCH never clears it
         setattr(profile, field, data[field])
 
     try:
@@ -164,6 +284,66 @@ def update_my_company_profile(
         db.rollback()
         raise HTTPException(409, "Your company page was just updated elsewhere. Please try again.")
     return {"ok": True}
+
+
+def _looks_like(data: bytes, content_type: str) -> bool:  # NEW
+    if content_type == "image/png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    if content_type == "image/webp":
+        return data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    return False
+
+
+@router.post("/me/logo")  # NEW
+def upload_my_company_logo(
+    file: UploadFile = File(...),
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    domain = billing.email_domain(user.get("email"))
+    if not domain or not _has_company_page(db, domain):
+        raise HTTPException(402, "Logo upload is included with the Enterprise plan")
+    company = _company_by_domain(db, domain)
+    if not company:
+        raise HTTPException(404, "Post a job first so PerchRole can create your company page")
+
+    ext = LOGO_TYPES.get(file.content_type or "")
+    if not ext:
+        raise HTTPException(400, "Use a PNG, JPG or WebP image.")
+    data = file.file.read(MAX_LOGO_BYTES + 1)
+    if len(data) > MAX_LOGO_BYTES:
+        raise HTTPException(400, "Logo must be 512 KB or smaller.")
+    if not _looks_like(data, file.content_type):
+        raise HTTPException(400, "That file isn't a valid image.")
+    key = settings.supabase_service_role_key
+    if not key:
+        raise HTTPException(503, "Logo uploads aren't configured yet.")
+
+    path = f"{company.id}/{uuid.uuid4().hex}.{ext}"
+    resp = httpx.post(
+        f"{settings.supabase_url}/storage/v1/object/company-logos/{path}",
+        headers={"Authorization": f"Bearer {key}", "apikey": key,
+                 "Content-Type": file.content_type, "x-upsert": "true"},
+        content=data,
+        timeout=20,
+    )
+    if resp.status_code not in (200, 201):
+        raise HTTPException(502, "Couldn't upload your logo. Please try again.")
+
+    logo_url = f"{settings.supabase_url}/storage/v1/object/public/company-logos/{path}"
+    profile = db.query(CompanyProfile).filter_by(company_id=company.id).first()
+    if not profile:
+        profile = CompanyProfile(company_id=company.id)
+        db.add(profile)
+    profile.logo_url = logo_url
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Your company page was just updated elsewhere. Please try again.")
+    return {"ok": True, "logo_url": logo_url}
 
 
 # ── Dynamic path last ──

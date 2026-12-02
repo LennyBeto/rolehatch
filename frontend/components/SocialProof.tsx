@@ -4,12 +4,13 @@ import { Box, Text, HStack, Image, Flex, VisuallyHidden } from "@chakra-ui/react
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
 import Shimmer from "@/components/ui/shimmer";
+import { apiUrl } from "@/lib/apiUrl";
 
-type Company = { name: string; domain: string | null; partner?: boolean };
+type Company = { name: string; domain: string | null; partner?: boolean; logo_url?: string | null; has_page?: boolean };
 type Stats = { total_jobs: number; total_companies: number };
 
-async function getJson<T>(baseUrl: string, path: string): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`);
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(apiUrl(path));
   if (!response.ok) throw new Error(`${path} request failed: ${response.status}`);
   return response.json();
 }
@@ -19,21 +20,14 @@ export default function SocialProof() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [failedLogos, setFailedLogos] = useState<Set<string>>(new Set());
+  const [brokenUploads, setBrokenUploads] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
-
-    if (!apiBaseUrl) {
-      console.warn("SocialProof: NEXT_PUBLIC_API_URL is not set");
-      setLoading(false);
-      return;
-    }
-
     let cancelled = false;
 
     Promise.allSettled([
-      getJson<Company[]>(apiBaseUrl, "/api/companies/featured"),
-      getJson<Stats>(apiBaseUrl, "/api/jobs/stats"),
+      getJson<Company[]>("/api/companies/featured"),
+      getJson<Stats>("/api/jobs/stats"),
     ]).then(([companiesResult, statsResult]) => {
       if (cancelled) return;
 
@@ -58,7 +52,7 @@ export default function SocialProof() {
     };
   }, []);
 
-  const visibleCompanies = companies.filter((c) => c.domain && !failedLogos.has(c.name));
+  const visibleCompanies = companies.filter((c) => c.domain);
 
   if (loading) {
     return (
@@ -103,20 +97,46 @@ export default function SocialProof() {
       {visibleCompanies.length > 0 && (
         <HStack justify="center" gap={8} flexWrap="wrap" px={4}>
           {visibleCompanies.map((c) => {
-            const logo = (
+            // Partners can upload their own logo; fall back to the favicon if it's missing or fails.
+            const useUpload = Boolean(c.logo_url) && !brokenUploads.has(c.name);
+            const src = useUpload && c.logo_url
+              ? c.logo_url
+              : `https://www.google.com/s2/favicons?domain=${c.domain}&sz=64`;
+
+            const logo = failedLogos.has(c.name) ? (
+              <Flex
+                boxSize="32px"
+                align="center"
+                justify="center"
+                borderRadius="md"
+                bg="background"
+                border="1px solid"
+                borderColor="border"
+                title={c.name}
+              >
+                <Text fontSize="xs" fontWeight="700" color="text">
+                  {c.name.trim().slice(0, 1).toUpperCase()}
+                </Text>
+              </Flex>
+            ) : (
               <Image
-                src={`https://www.google.com/s2/favicons?domain=${c.domain}&sz=64`}
+                src={src}
                 alt={c.name}
                 boxSize="32px"
-                opacity={0.7}
+                objectFit="contain"
+                opacity={useUpload ? 1 : 0.7}
                 title={c.name}
-                _hover={c.partner ? { opacity: 1 } : undefined}
-                onError={() => setFailedLogos((prev) => new Set(prev).add(c.name))}
+                _hover={c.has_page ? { opacity: 1 } : undefined}
+                onError={() =>
+                  useUpload
+                    ? setBrokenUploads((prev) => new Set(prev).add(c.name))
+                    : setFailedLogos((prev) => new Set(prev).add(c.name))
+                }
               />
             );
 
-            // Enterprise hiring partners link to their company page; other logos stay plain.
-            return c.partner ? (
+            // Enterprise partners with a live company page link to it; other logos stay plain.
+            return c.has_page ? (
               <Box
                 key={c.name}
                 asChild
