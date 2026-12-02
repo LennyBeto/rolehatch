@@ -1,14 +1,23 @@
 # backend/app/api/routes/jobs.py
 import re
 import uuid
+import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import String, and_, case, cast, func, or_, select
 from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 
-from app.core.cache import cache_key, get_cached, job_detail_key, set_cached
+from app.core.cache import (
+    cache_key,
+    get_cached,
+    get_stale_cached,
+    job_detail_key,
+    set_cached,
+    set_cached_with_stale,
+)
 from app.core.security import get_current_user_optional
 from app.db.session import get_db
 from app.models.job import Job, Company
@@ -16,6 +25,7 @@ from app.models.applicant_profile import ApplicantProfile
 from app.schemas.job import JobOut
 
 router = APIRouter()
+logger = logging.getLogger("perchrole.jobs")
 
 PAGE_SIZE = 15
 SEARCH_CACHE_TTL = 3300   # ~55 min — just under the hourly scrape cycle
@@ -304,10 +314,19 @@ def search_jobs(
     )
 
     count_query = select(func.count()).select_from(base_query.order_by(None).subquery())
-    total = db.execute(count_query).scalar_one()
-
-    offset = (page - 1) * PAGE_SIZE
-    rows = db.execute(base_query.offset(offset).limit(PAGE_SIZE)).all()
+    try:
+        total = db.execute(count_query).scalar_one()
+        offset = (page - 1) * PAGE_SIZE
+        rows = db.execute(base_query.offset(offset).limit(PAGE_SIZE)).all()
+    except SQLAlchemyError as exc:
+        if use_cache and (stale := get_stale_cached(key)) is not None:
+            logger.warning("Serving stale job search results after database failure: %s", exc)
+            return stale
+        logger.exception("Job search database query failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Job search is temporarily unavailable",
+        ) from exc
 
     now = datetime.now(timezone.utc)
     results = {
@@ -319,7 +338,7 @@ def search_jobs(
     }
 
     if use_cache:
-        set_cached(key, results, ttl_seconds=SEARCH_CACHE_TTL)
+        set_cached_with_stale(key, results, ttl_seconds=SEARCH_CACHE_TTL)
     return results
 
 
@@ -347,11 +366,29 @@ def get_platform_stats(db: Session = Depends(get_db)):
     if (cached := get_cached(key)) is not None:
         return cached
 
-    total_jobs = db.query(Job).filter(Job.is_active.is_(True)).count()
-    total_companies = db.query(Company).filter(Company.is_active.is_(True)).count()
+    try:
+        total_jobs = (
+            db.query(func.count(Job.id))
+            .filter(Job.is_active.is_(True))
+            .scalar()
+        )
+        total_companies = (
+            db.query(func.count(Company.id))
+            .filter(Company.is_active.is_(True))
+            .scalar()
+        )
+    except SQLAlchemyError as exc:
+        if (stale := get_stale_cached(key)) is not None:
+            logger.warning("Serving stale platform stats after database failure: %s", exc)
+            return stale
+        logger.exception("Platform stats database query failed")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Platform stats are temporarily unavailable",
+        ) from exc
 
     stats = {"total_jobs": total_jobs, "total_companies": total_companies}
-    set_cached(key, stats, ttl_seconds=STATS_CACHE_TTL)
+    set_cached_with_stale(key, stats, ttl_seconds=STATS_CACHE_TTL)
     return stats
 
 
