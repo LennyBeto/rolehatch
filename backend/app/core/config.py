@@ -67,10 +67,12 @@ class Settings(BaseSettings):
 
     # Pool sizing is per worker process. Worst case = Cloud Run max-instances x WEB_CONCURRENCY
     # x (pool_size + max_overflow), so keep these small and point DATABASE_URL at Supabase's
-    # transaction pooler (port 6543) to stay under its connection limits.
+    # transaction pooler (port 6543) to stay under its connection limits. The direct host
+    # may be IPv6-only and unreachable from IPv4-only developer and Cloud Run networks.
     db_pool_size: int = Field(default=3, description="SQLAlchemy DB pool size", alias="DB_POOL_SIZE")
     db_max_overflow: int = Field(default=2, description="SQLAlchemy DB max overflow", alias="DB_MAX_OVERFLOW")
-    db_pool_timeout: int = Field(default=30, description="SQLAlchemy DB pool timeout", alias="DB_POOL_TIMEOUT")
+    db_pool_timeout: int = Field(default=5, description="SQLAlchemy DB pool timeout", alias="DB_POOL_TIMEOUT")
+    db_connect_timeout: int = Field(default=5, description="PostgreSQL connection timeout in seconds", alias="DB_CONNECT_TIMEOUT")
     web_concurrency: int = Field(default=2, description="Uvicorn worker count", alias="WEB_CONCURRENCY")
 
     # ── Perchie chatbot ──────────────────────────────────────
@@ -208,6 +210,12 @@ class Settings(BaseSettings):
         default="https://api.perchrole.com",
         description="Public API base URL, used for one-click unsubscribe links",
         alias="API_BASE_URL",
+    )
+
+    account_contact_email: str = Field(
+        default="support@perchrole.com",
+        description="Dedicated account contact shown to Enterprise plan holders",
+        alias="ACCOUNT_CONTACT_EMAIL",
     )
 
     @field_validator("frontend_url")
