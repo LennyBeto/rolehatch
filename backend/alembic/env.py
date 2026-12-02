@@ -20,6 +20,7 @@ from app.models.doc_builder import DocBuilderQuota, DocBuilderConsumption, DocBu
 from app.models.billing import EmployerSubscription, ProcessedPayment  # noqa
 from app.models.company_profile import CompanyProfile  # noqa
 from app.models.job_daily_stat import JobDailyStat  # noqa
+from app.models.employer_plan import PlanAction  # noqa
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
