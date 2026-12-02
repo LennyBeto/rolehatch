@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { LuMessageCircle, LuX, LuSend } from "react-icons/lu";
 import Logo from "./Logo";
+import { apiUrl } from "@/lib/apiUrl";
 
 type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
 
@@ -60,7 +61,7 @@ export default function ChatWidget() {
         .slice(-20)
         .map(({ role, content }) => ({ role, content }));
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/chat`, {
+      const res = await fetch(apiUrl("/api/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history }),
