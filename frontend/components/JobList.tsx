@@ -11,6 +11,7 @@ import PaginationControls from "./PaginationControls";
 import JobListSkeleton from "./JobListSkeleton";
 import SignInModal from "./SignInModal";
 import DatePostedFilter from "./DatePostedFilter";
+import { apiUrl } from "@/lib/apiUrl";
 
 type Job = Parameters<typeof JobCard>[0]["job"];
 type SearchResponse = { jobs: Job[]; total: number; page: number; page_size: number; total_pages: number };
@@ -72,7 +73,7 @@ export default function JobList() {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) headers.Authorization = `Bearer ${session.access_token}`;
       }
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/search?${params.toString()}`, { headers });
+      const res = await fetch(apiUrl(`/api/jobs/search?${params.toString()}`), { headers });
       if (!res.ok) throw new Error("Failed to load jobs");
       return (await res.json()) as SearchResponse;
     };
