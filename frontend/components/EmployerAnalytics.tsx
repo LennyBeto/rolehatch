@@ -6,6 +6,7 @@ import NextLink from "next/link";
 import { LuLock } from "react-icons/lu";
 import { Box, Button, Flex, Heading, Link as ChakraLink, SimpleGrid, Text } from "@chakra-ui/react";
 import { EMPLOYER_PLANS, EMPLOYER_PLAN_ORDER } from "@/lib/pricing";
+import { apiUrl } from "@/lib/apiUrl";
 
 type Day = { day: string; views: number; apply_clicks: number };
 type Listing = { id: string; title: string; views: number; apply_clicks: number };
@@ -17,8 +18,6 @@ type Summary = {
 };
 
 const RANGES = [7, 14, 30] as const;
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 const rate = (views: number, clicks: number) =>
   views > 0 ? `${Math.round((clicks / views) * 100)}%` : "–";
 
@@ -69,7 +68,7 @@ export default function EmployerAnalytics({ accessToken }: { accessToken?: strin
   useEffect(() => {
     if (!accessToken) return;
     const ctrl = new AbortController();
-    fetch(`${API}/api/promote/entitlements`, {
+    fetch(apiUrl("/api/promote/entitlements"), {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: ctrl.signal,
     })
@@ -94,7 +93,7 @@ export default function EmployerAnalytics({ accessToken }: { accessToken?: strin
     const ctrl = new AbortController();
     setStatus("loading");
     setErrorCode(null);
-    fetch(`${API}/api/analytics/employer/summary?days=${range}`, {
+    fetch(apiUrl(`/api/analytics/employer/summary?days=${range}`), {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: ctrl.signal,
     })
