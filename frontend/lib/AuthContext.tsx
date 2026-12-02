@@ -13,11 +13,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const lastTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      lastTokenRef.current = data.session?.access_token ?? null;
-      setSession(data.session);
+    let active = true;
+    const resolveInitialSession = (initialSession: Session | null) => {
+      if (!active) return;
+      lastTokenRef.current = initialSession?.access_token ?? null;
+      setSession(initialSession);
       setLoading(false);
-    });
+    };
+
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) {
+          console.warn("Auth: failed to load session", error);
+          resolveInitialSession(null);
+          return;
+        }
+        resolveInitialSession(data.session);
+      })
+      .catch((error: unknown) => {
+        console.warn("Auth: failed to load session", error);
+        resolveInitialSession(null);
+      });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       // Supabase re-fires this listener for events that don't actually change
@@ -31,7 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(newSession);
     });
 
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   return (
