@@ -2,7 +2,7 @@
 import hashlib
 import hmac
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone  # NEW: timedelta
 
 import httpx
 from dateutil import parser as date_parser
@@ -31,6 +31,8 @@ ENFORCE_ANALYTICS_TIERS = False
 #   featured_credits / refresh_credits  : volume per billing period
 #   analytics_days                      : widest analytics window the plan may view
 #   partner_logo / company_page / newsletter : feature flags
+#   support_reply_days                  : priority email reply target in business days (None = standard)
+#   dedicated_contact                   : shows a named account contact address
 PLANS = {
     "starter": {
         "name": "Starter",
@@ -41,6 +43,8 @@ PLANS = {
         "partner_logo": False,
         "company_page": False,
         "newsletter": False,
+        "support_reply_days": None,      # NEW
+        "dedicated_contact": False,      # NEW
     },
     "growth": {
         "name": "Growth",
@@ -51,6 +55,8 @@ PLANS = {
         "partner_logo": False,
         "company_page": False,
         "newsletter": False,
+        "support_reply_days": 2,         # NEW
+        "dedicated_contact": False,      # NEW
     },
     "enterprise": {
         "name": "Enterprise",
@@ -61,6 +67,8 @@ PLANS = {
         "partner_logo": True,
         "company_page": True,
         "newsletter": True,
+        "support_reply_days": 1,         # NEW
+        "dedicated_contact": True,       # NEW
     },
 }
 
@@ -197,6 +205,25 @@ def analytics_days_for(db: Session, domain: str) -> int:
     return _window(days)
 
 
+def add_business_days(start: datetime, days: int) -> datetime:  # NEW
+    d = start
+    while days > 0:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            days -= 1
+    return d
+
+
+def support_priority(db: Session, email: str | None) -> tuple[bool, datetime | None, int | None]:  # NEW
+    """(is_priority, reply_due_at, reply_business_days) for a signed-in sender's plan."""
+    domain = email_domain(email)
+    sub = live_subscription(db, domain) if domain else None
+    days = PLANS.get(sub.plan_id, {}).get("support_reply_days") if sub else None
+    if not days:
+        return False, None, None
+    return True, add_business_days(datetime.now(timezone.utc), days), days
+
+
 def entitlements(sub: EmployerSubscription | None) -> dict:
     if sub is None:
         return {
@@ -210,6 +237,8 @@ def entitlements(sub: EmployerSubscription | None) -> dict:
             "partner_logo": False,
             "company_page": False,
             "newsletter": False,
+            "support_reply_days": None,        # NEW
+            "account_contact_email": None,     # NEW
         }
     plan = PLANS[sub.plan_id]
     featured = plan["featured_credits"]
@@ -225,4 +254,6 @@ def entitlements(sub: EmployerSubscription | None) -> dict:
         "partner_logo": plan["partner_logo"],
         "company_page": plan["company_page"],
         "newsletter": plan["newsletter"],
+        "support_reply_days": plan.get("support_reply_days"),                                   # NEW
+        "account_contact_email": settings.account_contact_email if plan.get("dedicated_contact") else None,  # NEW
     }

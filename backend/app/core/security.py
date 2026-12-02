@@ -1,6 +1,7 @@
 # backend/app/core/security.py — verify Supabase JWTs on protected routes
 import logging
 import re
+import threading
 import time
 
 import httpx
@@ -24,21 +25,30 @@ def _supabase_base_url() -> str:
 
 _JWKS_URL = f"{_supabase_base_url()}/auth/v1/.well-known/jwks.json"
 _JWKS_TTL_SECONDS = 3600
-_jwks_cache: dict = {"keys": [], "fetched_at": 0.0}
+_JWKS_FAILURE_RETRY_SECONDS = 30
+_jwks_cache: dict = {"keys": [], "fetched_at": 0.0, "retry_after": 0.0}
+_jwks_lock = threading.Lock()
 
 
 def _get_jwks(force: bool = False) -> list[dict]:
-    now = time.time()
-    stale = now - _jwks_cache["fetched_at"] > _JWKS_TTL_SECONDS
-    if force or stale or not _jwks_cache["keys"]:
-        try:
-            resp = httpx.get(_JWKS_URL, timeout=5)
-            resp.raise_for_status()
-            _jwks_cache["keys"] = resp.json().get("keys", [])
-            _jwks_cache["fetched_at"] = now
-        except httpx.HTTPError as exc:
-            logger.warning("JWKS fetch failed (%s): %s", _JWKS_URL, exc)
-    return _jwks_cache["keys"]
+    with _jwks_lock:
+        now = time.monotonic()
+        stale = now - _jwks_cache["fetched_at"] > _JWKS_TTL_SECONDS
+        should_fetch = force or stale or not _jwks_cache["keys"]
+        if should_fetch and now >= _jwks_cache["retry_after"]:
+            try:
+                resp = httpx.get(
+                    _JWKS_URL,
+                    timeout=httpx.Timeout(5, connect=2),
+                )
+                resp.raise_for_status()
+                _jwks_cache["keys"] = resp.json().get("keys", [])
+                _jwks_cache["fetched_at"] = now
+                _jwks_cache["retry_after"] = 0.0
+            except httpx.HTTPError as exc:
+                _jwks_cache["retry_after"] = now + _JWKS_FAILURE_RETRY_SECONDS
+                logger.warning("JWKS fetch failed (%s): %s", _JWKS_URL, exc)
+        return _jwks_cache["keys"]
 
 
 def _decode_token(token: str) -> dict:
