@@ -34,6 +34,13 @@ variable "api_base_url" {
   default = "https://api.rolehatch.com"
 }
 
+# Weekly newsletter (POST /internal/send-newsletter). Off by default: dry-run the endpoint
+# first, then apply with -var enable_newsletter_schedule=true.
+variable "enable_newsletter_schedule" {
+  type    = bool
+  default = false
+}
+
 # Identity Cloud Build runs as. Leave empty for the legacy
 # <project-number>@cloudbuild.gserviceaccount.com account. Newer projects run builds as the
 # default compute service account; for those, pass
@@ -108,6 +115,30 @@ resource "google_cloud_scheduler_job" "purge_hidden_jobs" {
 
   http_target {
     uri         = "${var.api_base_url}/internal/purge-hidden-jobs"
+    http_method = "POST"
+    headers = {
+      "X-Scheduler-Secret" = local.scheduler_secret
+    }
+  }
+}
+
+# Weekly newsletter, Tuesdays 08:00 Nairobi. dry_run=false is required to actually send;
+# the endpoint also refuses a second send in the same ISO week unless force=true.
+resource "google_cloud_scheduler_job" "send_newsletter" {
+  count            = var.enable_newsletter_schedule ? 1 : 0
+  name             = "rolehatch-newsletter"
+  region           = "us-central1"
+  schedule         = "0 8 * * 2"
+  time_zone        = "Africa/Nairobi"
+  attempt_deadline = "600s"
+
+  # No retries: the weekly guard is set before sending, so a retry would only 409.
+  retry_config {
+    retry_count = 0
+  }
+
+  http_target {
+    uri         = "${var.api_base_url}/internal/send-newsletter?dry_run=false"
     http_method = "POST"
     headers = {
       "X-Scheduler-Secret" = local.scheduler_secret
