@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from starlette.datastructures import Headers
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.security import get_current_user
@@ -21,6 +22,7 @@ from app.services import ats_quota  # NEW (ATS paywall)
 from app.services.cv_parsing import extract_text_from_upload
 from app.services.cv_summary import MAX_WORDS, MIN_WORDS, build_summary_from_cv, word_count
 from app.services.ats_scoring import compute_ats_score
+from app.services.storage import CV_BUCKET, StorageError, delete_object, download_object, upload_object
 
 logger = logging.getLogger("perchrole.applicant")
 router = APIRouter()
@@ -116,8 +118,17 @@ def _embed_cv_text(text: str) -> list[float] | None:
 
 
 def _rebuild_upload(profile: ApplicantProfile) -> tuple[UploadFile, bytes]:
-    """Recreate an UploadFile from the stored base64 so the existing parser can be reused."""
-    raw_bytes = base64.b64decode(profile.cv_base64 or "")
+    """Recreate an UploadFile from stored CV bytes for the existing parser."""
+    try:
+        if profile.cv_storage_path:
+            raw_bytes = download_object(CV_BUCKET, profile.cv_storage_path)
+        elif profile.cv_base64:
+            raw_bytes = base64.b64decode(profile.cv_base64)
+        else:
+            raise HTTPException(400, "Upload a CV before running this action")
+    except StorageError as exc:
+        logger.warning("Stored CV is temporarily unavailable for profile %s", profile.id)
+        raise HTTPException(503, "Your stored CV is temporarily unavailable") from exc
     headers = Headers({"content-type": profile.cv_content_type or "application/octet-stream"})
     upload = UploadFile(file=io.BytesIO(raw_bytes), filename=profile.cv_filename, headers=headers)
     return upload, raw_bytes
@@ -204,10 +215,12 @@ def save_summary(
         if not (MIN_WORDS <= n <= MAX_WORDS):
             raise HTTPException(422, f"Professional summary must be {MIN_WORDS}-{MAX_WORDS} words (yours is {n})")
         summary, source = manual, "manual"
-    elif profile.cv_base64:
+    elif profile.cv_storage_path or profile.cv_base64:
         try:
             upload, raw_bytes = _rebuild_upload(profile)
             cv_text = extract_text_from_upload(upload, raw_bytes)
+        except HTTPException:
+            raise
         except Exception:
             logger.exception("CV re-parse failed while building summary")
             raise HTTPException(400, "Couldn't read your stored CV — please upload it again")
@@ -310,12 +323,43 @@ async def upload_cv(
         raise HTTPException(400, "Couldn't read that file — try a different format")
 
     profile = _get_or_create(db, user["sub"])
+    user_id = str(user["sub"])
+    extension = os.path.splitext(filename_lower)[1]
+    storage_path = f"{user_id}/{uuid.uuid4()}{extension}"
+    old_storage_path = profile.cv_storage_path
+    try:
+        await run_in_threadpool(
+            upload_object,
+            CV_BUCKET,
+            storage_path,
+            raw_bytes,
+            file.content_type or "application/octet-stream",
+        )
+    except StorageError as exc:
+        logger.warning("CV storage upload failed for user %s", user_id)
+        raise HTTPException(503, "CV storage is temporarily unavailable") from exc
+
     profile.cv_filename = file.filename
-    profile.cv_content_type = file.content_type
-    profile.cv_base64 = base64.b64encode(raw_bytes).decode("ascii")
+    profile.cv_content_type = file.content_type or "application/octet-stream"
+    profile.cv_storage_path = storage_path
+    profile.cv_base64 = None
     profile.last_ats_score = None
     profile.embedding = None  # invalidate any prior scan/embedding on re-upload
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        try:
+            await run_in_threadpool(delete_object, CV_BUCKET, storage_path)
+        except StorageError:
+            logger.warning("Orphaned CV upload cleanup failed for user %s", user_id)
+        raise
+
+    if old_storage_path:
+        try:
+            await run_in_threadpool(delete_object, CV_BUCKET, old_storage_path)
+        except StorageError:
+            logger.warning("Previous CV cleanup failed for user %s", user_id)
 
     # suggested_summary is additive — null when the CV has too little text; existing clients ignore it
     return {"ok": True, "filename": file.filename, "suggested_summary": build_summary_from_cv(cv_text)}
@@ -325,8 +369,15 @@ async def upload_cv(
 @router.delete("/cv")
 def delete_cv(user=Depends(get_current_user), db: Session = Depends(get_db)):
     profile = _get_or_create(db, user["sub"])
+    if profile.cv_storage_path:
+        try:
+            delete_object(CV_BUCKET, profile.cv_storage_path)
+        except StorageError as exc:
+            logger.warning("CV storage delete failed for user %s", user["sub"])
+            raise HTTPException(503, "CV storage is temporarily unavailable") from exc
     profile.cv_filename = None
     profile.cv_content_type = None
+    profile.cv_storage_path = None
     profile.cv_base64 = None
     profile.last_ats_score = None
     profile.embedding = None  # match scoring stays off until a new CV is uploaded
@@ -337,13 +388,15 @@ def delete_cv(user=Depends(get_current_user), db: Session = Depends(get_db)):
 @router.post("/cv/scan", response_model=CVScanResult)
 def scan_cv(user=Depends(get_current_user), db: Session = Depends(get_db)):
     profile = _get_or_create(db, user["sub"])
-    if not profile.cv_base64:
+    if not (profile.cv_storage_path or profile.cv_base64):
         raise HTTPException(400, "Upload a CV before running a scan")
 
     # Validate first: a missing/unreadable CV must never cost the user a credit.
     try:
         upload, raw_bytes = _rebuild_upload(profile)
         cv_text = extract_text_from_upload(upload, raw_bytes)
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("CV re-parse failed")
         raise HTTPException(400, "Couldn't read your stored CV — please upload it again")
