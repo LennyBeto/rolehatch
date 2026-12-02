@@ -21,7 +21,11 @@ class ApplicantProfile(Base):
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)  # visible to employers in profile search — DB column has no server_default, Python-side default only
     cv_filename: Mapped[str | None] = mapped_column(String(255))
     cv_content_type: Mapped[str | None] = mapped_column(String(150))
-    cv_base64: Mapped[str | None] = mapped_column(Text)  # small-file demo storage; swap for object storage later
+    cv_storage_path: Mapped[str | None] = mapped_column(String(500))
+    cv_base64: Mapped[str | None] = mapped_column(
+        Text,
+        deferred=True,
+    )  # Legacy CVs remain readable until replaced.
     last_ats_score: Mapped[int | None] = mapped_column(Integer)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(768))  # Gemini text-embedding-004, from extracted CV text — set in scan_cv, cleared on new upload
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
