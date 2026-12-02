@@ -1,5 +1,6 @@
 // frontend/lib/cvApi.ts
 import { supabase } from "./supabaseClient";
+import { apiUrl } from "./apiUrl";
 
 export type CVEntry = { lines: string[]; bullets: string[] };
 export type CVData = {
@@ -14,14 +15,12 @@ export type CVTemplate = {
 };
 export type ATSReport = { score: number; checks: { label: string; passed: boolean }[] };
 
-const BASE = process.env.NEXT_PUBLIC_API_URL;
-
 async function request(path: string, init: RequestInit = {}, json = false) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error("Not signed in");
   const headers: Record<string, string> = { Authorization: `Bearer ${session.access_token}` };
   if (json) headers["Content-Type"] = "application/json"; // never set for FormData — browser adds the boundary
-  const res = await fetch(`${BASE}/api/cv${path}`, { ...init, headers });
+  const res = await fetch(apiUrl(`/api/cv${path}`), { ...init, headers });
   if (!res.ok) {
     const err = await res.json().catch(() => null);
     const detail = err?.detail;
