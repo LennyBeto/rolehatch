@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from app.core.cache import redis
+from app.core.cache import job_detail_key, redis  # CHANGED: job_detail_key
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -67,9 +67,16 @@ def _owned_job(db: Session, user: dict, job_id: uuid.UUID) -> Job:
 
 
 def _bust_job_cache(job_id) -> None:
-    # The single-job detail response is cached for an hour; never fail the request over it.
+    """Drop the cached job detail AND the cached search pages, so a newly featured or
+    refreshed listing shows up straight away instead of after the ~55 min search TTL.
+    Never fail the request over it. If cache.py already has a search-invalidation helper,
+    call that here instead of scanning keys."""
     try:
-        redis.delete(f"job:{job_id}")
+        redis.delete(job_detail_key(str(job_id)))
+        redis.delete(f"job:{job_id}")  # legacy unversioned key, harmless if absent
+        keys = redis.keys("search*")   # same wildcard cache.py invalidates with
+        if keys:
+            redis.delete(*keys)
     except Exception:
         pass
 
