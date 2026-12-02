@@ -22,6 +22,10 @@ class Company(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     domain: Mapped[str | None] = mapped_column(String(255), unique=True)
+    slug: Mapped[str | None] = mapped_column(String(80), unique=True, index=True)
+    about: Mapped[str | None] = mapped_column(Text)
+    website: Mapped[str | None] = mapped_column(String(300))
+    logo_url: Mapped[str | None] = mapped_column(String(500))
     board_token: Mapped[str | None] = mapped_column(String(255))
     source_platform: Mapped[str | None] = mapped_column(String(30))  # greenhouse/lever/workday/bamboohr/ashby/smartrecruiters/workable/recruitee/direct
     industry: Mapped[str | None] = mapped_column(String(120))
