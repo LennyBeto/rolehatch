@@ -3,6 +3,8 @@
 import { Box, Heading, Text, Input, Textarea, Button, Stack } from "@chakra-ui/react";
 import { useState } from "react";
 import { toaster } from "@/components/ui/toaster";
+import { supabase } from "@/lib/supabaseClient";
+import { apiUrl } from "@/lib/apiUrl";
 
 // Shared field styling: visible border, inset background, clear hover/focus states
 const fieldStyle = {
@@ -33,13 +35,26 @@ export default function ContactPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
+      // Signed-in senders include their token so plan-based priority support applies.
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch(apiUrl("/api/contact"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
         body: JSON.stringify({ email, subject, message }),
       });
       if (!res.ok) throw new Error();
-      toaster.create({ title: "Message sent", description: "We'll get back to you soon.", type: "success" });
+      const body = await res.json().catch(() => null);
+      const days: number | undefined = body?.reply_business_days;
+      toaster.create({
+        title: "Message sent",
+        description: body?.priority && days
+          ? `Priority support: we'll reply within ${days} business day${days === 1 ? "" : "s"}.`
+          : "We'll get back to you soon.",
+        type: "success",
+      });
       setEmail(""); setSubject(""); setMessage("");
     } catch {
       toaster.create({ title: "Couldn't send message", description: "Please try again.", type: "error" });
