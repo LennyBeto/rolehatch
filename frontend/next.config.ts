@@ -2,7 +2,7 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
-const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8081";
+const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8081";
 
 const nextConfig: NextConfig = {
   // Dev-only: lets any device on a home LAN load dev assets so React hydrates.
@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.0.*.*"],
 
   // Dev-only: proxy /api/* to FastAPI so the phone never needs the PC's IP
-  // for the backend. Production is untouched (it uses NEXT_PUBLIC_API_URL).
+  // for the backend. Use IPv4 explicitly: localhost may resolve to ::1 while
+  // the local backend listens on 127.0.0.1. Production is untouched.
   async rewrites() {
     if (!isDev) return [];
     return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
