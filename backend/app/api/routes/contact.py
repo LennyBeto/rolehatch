@@ -7,7 +7,7 @@ from app.core.security import get_current_user_optional
 from app.db.session import get_db
 from app.models.contact_message import ContactMessage
 from app.schemas.contact import ContactMessageCreate
-from app.services.entitlements import priority_for
+from app.services.billing import support_priority
 
 router = APIRouter()
 
@@ -21,7 +21,7 @@ def create_contact_message(
     user=Depends(get_current_user_optional),
 ):
     # Priority comes from the signed-in account's plan, never from the typed email field.
-    priority, due, days = priority_for(db, user)
+    priority, due, days = support_priority(db, user.get("email") if user else None)
     msg = ContactMessage(
         email=payload.email,
         subject=payload.subject,
