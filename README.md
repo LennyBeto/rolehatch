@@ -192,7 +192,8 @@ The full list, including M-Pesa, Bachs and Discord, lives in `backend/.env.examp
 
 ```dotenv
 # ── Database ──────────────────────────────────────────────
-DATABASE_URL=postgresql://postgres:[password]@db.[project-ref].supabase.co:5432/postgres
+# Copy the Transaction pooler connection string from Supabase Dashboard → Connect.
+DATABASE_URL=postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres
 
 # ── Supabase (Project Settings → API) ────────────────────
 SUPABASE_URL=https://[project-ref].supabase.co
@@ -245,6 +246,8 @@ Schema lives in `backend/app/models/`: `Company`, `Job`, `SavedJob`, `JobAlert`,
 cd backend
 alembic upgrade head
 ```
+
+Applicant CV files are stored in the private Supabase Storage bucket `cvs`; configure the backend service-role key and create that bucket before accepting uploads. Older CVs stored in the database remain readable and are moved to object storage when their owner uploads a replacement.
 
 Enable required Postgres extensions once (via Supabase SQL editor or a migration):
 
