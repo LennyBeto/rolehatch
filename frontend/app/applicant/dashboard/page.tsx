@@ -10,6 +10,7 @@ import {
   ApplicantProfile,
 } from "@/lib/api";
 import { toaster } from "@/components/ui/toaster";
+import { apiUrl } from "@/lib/apiUrl";
 import ApplicantProfileCard from "@/components/ApplicantProfileCard";
 import CVUploadSection from "@/components/CVUploadSection";
 import ApplicantSummaryCard from "@/components/ApplicantSummaryCard";
@@ -127,7 +128,7 @@ export default function ApplicantDashboard() {
       const enriched: EnrichedEntry[] = await Promise.all(
         savedJobs.map(async (entry) => {
           try {
-            const jobRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/${entry.job_id}`);
+            const jobRes = await fetch(apiUrl(`/api/jobs/${entry.job_id}`));
             const job = jobRes.ok ? await jobRes.json() : null;
             return { ...entry, job };
           } catch {
