@@ -4,6 +4,7 @@ import { Box, Heading, Text, Stack, SimpleGrid, Center, Icon, Flex, VisuallyHidd
 import { LuTarget, LuHeart, LuRefreshCw } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import Shimmer from "@/components/ui/shimmer";
+import { apiUrl } from "@/lib/apiUrl";
 
 type Stats = { total_jobs: number; total_companies: number };
 
@@ -30,7 +31,7 @@ export default function CompanyPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/stats`)
+    fetch(apiUrl("/api/jobs/stats"))
       .then((res) => res.json())
       .then(setStats)
       .catch(() => {})
