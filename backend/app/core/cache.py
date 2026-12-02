@@ -38,6 +38,25 @@ def set_cached(key: str, value, ttl_seconds: int = 600):
         logger.warning("Cache write failed for %s", key, exc_info=True)
 
 
+def get_stale_cached(key: str):
+    try:
+        val = redis.get(f"stale:{key}")
+    except Exception:
+        logger.warning("Stale cache read failed for %s", key, exc_info=True)
+        return None
+    return json.loads(val) if val else None
+
+
+def set_cached_with_stale(
+    key: str,
+    value,
+    ttl_seconds: int = 600,
+    stale_ttl_seconds: int = 86400,
+):
+    set_cached(key, value, ttl_seconds)
+    set_cached(f"stale:{key}", value, stale_ttl_seconds)
+
+
 def invalidate_prefixes(*prefixes: str) -> int:
     """Delete cached keys matching '<prefix>:*' so fresh sync results show immediately.
 
