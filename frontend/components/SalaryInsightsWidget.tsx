@@ -2,6 +2,7 @@
 "use client";
 import { Box, Text, HStack, Skeleton, Badge } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
+import { apiUrl } from "@/lib/apiUrl";
 
 type SalaryInsights = {
   title: string;
@@ -29,7 +30,7 @@ export default function SalaryInsightsWidget({
     const params = new URLSearchParams({ title });
     if (companyDomain) params.set("company_domain", companyDomain);
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/jobs/salary-insights?${params.toString()}`)
+    fetch(apiUrl(`/api/jobs/salary-insights?${params.toString()}`))
       .then((res) => res.json())
       .then(setData)
       .catch(() => setData(null))
