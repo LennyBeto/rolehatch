@@ -1,20 +1,13 @@
 // frontend/lib/api.ts
 import { supabase } from "./supabaseClient";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { apiUrl } from "./apiUrl";
 
 async function authedFetch(path: string, options: RequestInit = {}) {
-  if (!API_URL) {
-    throw new Error(
-      "NEXT_PUBLIC_API_URL is not set — add it to frontend/.env.local and restart `npm run dev`"
-    );
-  }
-
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error("Not signed in");
 
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
-  const url = `${API_URL}${path}`;
+  const url = apiUrl(path);
 
   try {
     return await fetch(url, {
