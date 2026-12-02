@@ -17,6 +17,11 @@ async function getCompany(domain: string): Promise<CompanyPageData | null> {
   return res.json();
 }
 
+// Only present while the employer's plan includes the company page (profile is null otherwise).
+function logoOf(company: CompanyPageData): string | null {
+  return (company.profile as { logo_url?: string | null } | null)?.logo_url ?? null;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { domain } = await params;
   const company = await getCompany(domain).catch(() => null);
@@ -26,13 +31,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     company.profile?.tagline ??
     `Open roles at ${company.name}, listed directly from their career pages.`;
+  const logo = logoOf(company);
 
   return {
     title,
     description,
     alternates: { canonical: `/companies/${company.domain}` },
-    openGraph: { type: "website", title, description, url: `/companies/${company.domain}` },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `/companies/${company.domain}`,
+      ...(logo ? { images: [{ url: logo, alt: `${company.name} logo` }] } : {}),
+    },
+    twitter: {
+      // A square logo crops badly on the large-image card, so use the compact one when present.
+      card: logo ? "summary" : "summary_large_image",
+      title,
+      description,
+      ...(logo ? { images: [logo] } : {}),
+    },
   };
 }
 
@@ -41,6 +59,8 @@ export default async function CompanyPage({ params }: Props) {
   const company = await getCompany(domain);
   if (!company) notFound();
 
+  const logo = logoOf(company);
+
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -48,6 +68,7 @@ export default async function CompanyPage({ params }: Props) {
       name: company.name,
       url: company.profile?.website_url ?? `https://${company.domain}`,
       ...(company.profile?.tagline ? { description: company.profile.tagline } : {}),
+      ...(logo ? { logo } : {}),
     },
     {
       "@context": "https://schema.org",
