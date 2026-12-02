@@ -3,6 +3,7 @@
 import { Box, Heading, Text, Input, Button, Flex, Select, Portal, createListCollection } from "@chakra-ui/react";
 import { useState } from "react";
 import { toaster } from "@/components/ui/toaster";
+import { apiUrl } from "@/lib/apiUrl";
 
 const FREQUENCIES = createListCollection({
   items: [
@@ -38,7 +39,7 @@ export default function JobAlertForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/job-alerts`, {
+      const res = await fetch(apiUrl("/api/job-alerts"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, keyword: keyword || null, frequency: frequency[0] }),
@@ -58,7 +59,7 @@ export default function JobAlertForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/job-alerts/unsubscribe`, {
+      const res = await fetch(apiUrl("/api/job-alerts/unsubscribe"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
