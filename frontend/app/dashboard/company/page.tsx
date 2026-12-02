@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { authedFetch } from "@/lib/api";
 import { toaster } from "@/components/ui/toaster";
+import CompanyLogoUploader from "@/components/CompanyLogoUploader"; // NEW
 
 const SIZES = createListCollection({
   items: [
@@ -34,6 +35,7 @@ type MyCompany = {
     careers_url: string | null;
     headquarters: string | null;
     company_size: string | null;
+    logo_url: string | null; // NEW
   };
 };
 
@@ -44,6 +46,7 @@ export default function EditCompanyPage() {
   const [meta, setMeta] = useState<MyCompany | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [logoUrl, setLogoUrl] = useState<string | null>(null); // NEW
   const [tagline, setTagline] = useState("");
   const [about, setAbout] = useState("");
   const [websiteUrl, setWebsiteUrl] = useState("");
@@ -64,6 +67,7 @@ export default function EditCompanyPage() {
       })
       .then((data: MyCompany) => {
         setMeta(data);
+        setLogoUrl(data.profile.logo_url ?? null); // NEW
         setTagline(data.profile.tagline ?? "");
         setAbout(data.profile.about ?? "");
         setWebsiteUrl(data.profile.website_url ?? "");
@@ -164,6 +168,15 @@ export default function EditCompanyPage() {
 
       <Box as="form" onSubmit={handleSubmit}>
         <Stack gap={5}>
+          {/* NEW: uploads on its own (separate request), so it works without pressing Save */}
+          <Field.Root>
+            <Field.Label>Logo</Field.Label>
+            <CompanyLogoUploader logoUrl={logoUrl} onUploaded={setLogoUrl} />
+            <Field.HelperText>
+              Shown in the homepage hiring partners strip and on your company page.
+            </Field.HelperText>
+          </Field.Root>
+
           <Field.Root>
             <Field.Label>Tagline</Field.Label>
             <Input
