@@ -14,6 +14,7 @@ import PromotePaymentOptions from "@/components/PromotePaymentOptions";
 import EditJobDialog from "@/components/EditJobDialog";
 import DeleteJobDialog from "@/components/DeleteJobDialog";
 import EmployerAnalytics from "@/components/EmployerAnalytics";
+import PlanSupportNote from "@/components/PlanSupportNote"; // NEW
 import {
   FEATURE_DAYS,
   FEATURE_PRICING,
@@ -44,6 +45,8 @@ type Entitlements = {
   partner_logo: boolean;
   company_page?: boolean;
   newsletter?: boolean;
+  support_reply_days?: number | null;        // NEW: business days, null = standard support
+  account_contact_email?: string | null;     // NEW: Enterprise dedicated contact
 };
 
 function errorText(body: unknown, fallback: string) {
@@ -341,6 +344,13 @@ export default function EmployerDashboard() {
               <Text fontSize="xs" color="fg.muted" mt={1}>
                 {plan.status === "active" ? "Renews" : "Access ends"} {formatDate(plan.current_period_end)}
               </Text>
+              {/* NEW: priority support / dedicated contact line */}
+              <Box mt={2}>
+                <PlanSupportNote
+                  replyDays={plan.support_reply_days ?? null}
+                  contactEmail={plan.account_contact_email ?? null}
+                />
+              </Box>
             </Box>
             <HStack gap={2} wrap="wrap">
               {plan.company_page && (
