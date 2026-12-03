@@ -9,8 +9,8 @@ import { saveCompanyPage, uploadCompanyLogo, type PlanStatus } from "@/lib/planA
 type Page = NonNullable<PlanStatus["company_page"]>;
 
 export default function CompanyPageEditor({ page, onSaved }: { page: Page; onSaved: () => void }) {
-  const [about, setAbout] = useState(page.about);
-  const [website, setWebsite] = useState(page.website);
+  const [about, setAbout] = useState(page.about ?? "");
+  const [website, setWebsite] = useState(page.website ?? "");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
