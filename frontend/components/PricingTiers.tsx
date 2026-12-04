@@ -33,6 +33,13 @@ type TierView = {
   action: ReactNode;
 };
 
+// Keyboard focus ring shared by the buttons rendered in this file
+const focusRing = {
+  outline: "2px solid",
+  outlineColor: "brand.focusRing",
+  outlineOffset: "3px",
+} as const;
+
 function buildTiers(): TierView[] {
   const payg = FEATURE_PRICING.card;
 
@@ -48,7 +55,15 @@ function buildTiers(): TierView[] {
     features: PAYG_PLAN.features,
     recommended: false,
     action: (
-      <Button asChild colorPalette="brand" variant="outline" size="lg" w="full" borderRadius="full">
+      <Button
+        asChild
+        colorPalette="brand"
+        variant="outline"
+        size="md"
+        w="full"
+        borderRadius="full"
+        _focusVisible={focusRing}
+      >
         <Link href="/dashboard">Feature a listing</Link>
       </Button>
     ),
@@ -71,7 +86,18 @@ function buildTiers(): TierView[] {
       action: plan.live ? (
         <PlanSubscribeButton planId={id} label={`Choose ${plan.name}`} highlighted={recommended} />
       ) : (
-        <Button colorPalette="brand" variant="outline" size="lg" w="full" borderRadius="full" disabled>
+        // Muted and dashed so it reads as unavailable, not as a weaker primary action
+        <Button
+          variant="outline"
+          size="md"
+          w="full"
+          borderRadius="full"
+          borderStyle="dashed"
+          borderColor="line"
+          color="fg.muted"
+          disabled
+          _disabled={{ opacity: 1, cursor: "not-allowed" }}
+        >
           Coming soon
         </Button>
       ),
@@ -88,51 +114,67 @@ function TierCard({ tier }: { tier: TierView }) {
     <Stack
       as="section"
       aria-labelledby={`tier-${tier.id}`}
-      gap={5}
-      p={{ base: 5, md: 6 }}
+      gap={4}
+      p={{ base: 4, md: 5 }}
       bg="background"
       borderRadius="lg"
-      border={tier.recommended ? "2px solid" : "1px solid"}
-      borderColor={tier.recommended ? "brand.focusRing" : "line"}
+      // Same 1px border on every card so content never shifts between tiers.
+      // The recommended ring is a box-shadow, which also survives the global dark-mode border override.
+      border="1px solid"
+      borderColor="line"
+      boxShadow={tier.recommended ? "0 0 0 1.5px {colors.brand.focusRing}" : "none"}
       textAlign="left"
       order={{ base: tier.recommended ? 0 : 1, lg: 0 }}
     >
-      <Stack gap={2}>
-        <HStack justify="space-between" align="center" minH="28px">
+      <Stack gap={1.5}>
+        {/* Fixed height: the badge on the recommended card must not push its content down */}
+        <HStack justify="space-between" align="center" h="26px">
           <Heading as="h3" id={`tier-${tier.id}`} size="md" color="text">
             {tier.name}
           </Heading>
           {tier.recommended && (
-            <Badge colorPalette="brand" variant="solid" borderRadius="full" px={3}>
+            <Badge colorPalette="brand" variant="solid" borderRadius="full" px={2.5}>
               Recommended
             </Badge>
           )}
         </HStack>
-        <Text fontSize="sm" color="fg.muted" minH={{ lg: "40px" }}>
+        {/* Two lines reserved on desktop so prices line up across cards */}
+        <Text fontSize="sm" lineHeight="1.5" color="fg.muted" minH={{ lg: "3em" }}>
           {tier.summary}
         </Text>
       </Stack>
 
       <Box>
-        <Heading size="2xl" color="brand.fg" lineHeight="1" css={{ fontVariantNumeric: "tabular-nums" }}>
+        <Heading fontSize="2xl" color="brand.fg" lineHeight="1.1" css={{ fontVariantNumeric: "tabular-nums" }}>
           {tier.price}
         </Heading>
-        <Text fontSize="sm" color="fg.muted" mt={1}>{tier.cadence}</Text>
+        <Text fontSize="sm" color="fg.muted" mt={0.5}>{tier.cadence}</Text>
       </Box>
 
-      <Stack gap={2}>
+      <Stack gap={1.5}>
         <Text fontSize="sm" fontWeight="600" color="text">{tier.unitText}</Text>
-        <Box aria-hidden h="8px" bg="brand.muted" borderRadius="full" overflow="hidden">
+        {/* Visual aid only: the text above and below already carries the meaning */}
+        <Box aria-hidden h="5px" bg="brand.muted" borderRadius="full" overflow="hidden">
           <Box h="full" w={barWidth} bg="brand.focusRing" borderRadius="full" />
         </Box>
         <Text fontSize="xs" color="fg.muted">{tier.caption}</Text>
       </Stack>
 
-      <Stack as="ul" gap={2.5} flex="1" listStyleType="none" m={0} p={0}>
+      <Stack
+        as="ul"
+        gap={2}
+        flex="1"
+        listStyleType="none"
+        m={0}
+        p={0}
+        pt={4}
+        borderTop="1px solid"
+        borderColor="line"
+      >
         {tier.features.map((f) => (
-          <HStack as="li" key={f.text} align="flex-start" gap={2.5}>
-            <Icon color="brand.fg" mt={1} flexShrink={0}><LuCheck /></Icon>
-            <Text color="text" fontSize="sm">
+          <HStack as="li" key={f.text} align="flex-start" gap={2}>
+            <Icon color="brand.fg" boxSize="14px" mt="3px" flexShrink={0}><LuCheck /></Icon>
+            <Text color="text" fontSize="sm" lineHeight="1.45">
               {f.text}
               {f.soon && (
                 <Badge ml={2} size="xs" colorPalette="brand" variant="subtle" borderRadius="full" verticalAlign="middle">
@@ -144,7 +186,7 @@ function TierCard({ tier }: { tier: TierView }) {
         ))}
       </Stack>
 
-      <Box pt={1}>{tier.action}</Box>
+      <Box>{tier.action}</Box>
     </Stack>
   );
 }
@@ -152,7 +194,13 @@ function TierCard({ tier }: { tier: TierView }) {
 export default function PricingTiers() {
   const tiers = buildTiers();
   return (
-    <SimpleGrid columns={{ base: 1, lg: 3 }} gap={{ base: 5, lg: 6 }} alignItems="stretch">
+    <SimpleGrid
+      columns={{ base: 1, lg: 3 }}
+      gap={{ base: 4, lg: 5 }}
+      alignItems="stretch"
+      maxW={{ base: "440px", lg: "960px" }}
+      mx="auto"
+    >
       {tiers.map((tier) => (
         <TierCard key={tier.id} tier={tier} />
       ))}
