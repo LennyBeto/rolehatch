@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timezone
 
 import httpx  # NEW
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status  # NEW: File, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status  # NEW: File, Query, UploadFile
 from sqlalchemy import case, func, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ router = APIRouter()
 logger = logging.getLogger("perchrole.companies")
 
 MAX_LOGOS = 12
+MAX_ALL_LOGOS = 500  # NEW: upper bound for the hover-scroll ribbon (?limit=500)
 MAX_COMPANY_JOBS = 50
 FEATURED_COMPANIES_CACHE_KEY = "companies:featured:v1"
 PROFILE_FIELDS = ("tagline", "about", "website_url", "careers_url", "headquarters", "company_size")
@@ -32,6 +33,13 @@ LOGO_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}  # 
 
 def _is_schema_compatibility_error(exc: SQLAlchemyError) -> bool:
     return getattr(getattr(exc, "orig", None), "pgcode", None) in {"42703", "42P01"}
+
+
+def _featured_cache_key(limit: int) -> str:  # NEW
+    """The default 12 keep the original key; larger lists get their own key."""
+    if limit == MAX_LOGOS:
+        return FEATURED_COMPANIES_CACHE_KEY
+    return f"{FEATURED_COMPANIES_CACHE_KEY}:{limit}"
 
 
 def _company_by_domain(db: Session, domain: str) -> Company | None:
@@ -132,14 +140,18 @@ def _job_dict(j: Job, company: Company, now: datetime) -> dict:
 
 
 @router.get("/featured")
-def get_featured_companies(db: Session = Depends(get_db)):
-    if (cached := get_cached(FEATURED_COMPANIES_CACHE_KEY)) is not None:
+def get_featured_companies(
+    limit: int = Query(MAX_LOGOS, ge=1, le=MAX_ALL_LOGOS),  # NEW: default stays 12
+    db: Session = Depends(get_db),
+):
+    cache_key = _featured_cache_key(limit)  # NEW
+    if (cached := get_cached(cache_key)) is not None:
         return cached
 
     try:
-        return _get_featured_companies(db)
+        return _get_featured_companies(db, limit, cache_key)
     except SQLAlchemyError as exc:
-        if (stale := get_stale_cached(FEATURED_COMPANIES_CACHE_KEY)) is not None:
+        if (stale := get_stale_cached(cache_key)) is not None:
             logger.warning("Serving stale featured companies after database failure: %s", exc)
             return stale
         logger.exception("Featured companies database query failed")
@@ -149,7 +161,7 @@ def get_featured_companies(db: Session = Depends(get_db)):
         ) from exc
 
 
-def _get_featured_companies(db: Session):
+def _get_featured_companies(db: Session, limit: int = MAX_LOGOS, cache_key: str = FEATURED_COMPANIES_CACHE_KEY):
     # Plans with the partner-logo perk (Enterprise today) get a homepage logo while paid.
     try:
         partner_ids = subscribed_company_ids(db, "partner_logo")
@@ -184,9 +196,11 @@ def _get_featured_companies(db: Session):
     )
     if partner_rows:
         query = query.filter(Company.id.notin_([p.id for p in partner_rows]))
-    others = query.limit(MAX_LOGOS).all()
+    if limit > MAX_LOGOS:  # NEW: stable order for the full ribbon; the default 12 are unchanged
+        query = query.order_by(func.lower(Company.name))
+    others = query.limit(limit).all()  # NEW: was .limit(MAX_LOGOS)
 
-    ordered = (partner_rows + others)[:MAX_LOGOS]
+    ordered = (partner_rows + others)[:limit]  # NEW: was [:MAX_LOGOS]
     partner_ids = {p.id for p in partner_rows}
 
     logos: dict = {}
@@ -224,7 +238,7 @@ def _get_featured_companies(db: Session):
         for c in ordered
     ]
     set_cached_with_stale(
-        FEATURED_COMPANIES_CACHE_KEY,
+        cache_key,  # NEW: was FEATURED_COMPANIES_CACHE_KEY
         companies,
         ttl_seconds=900,
         stale_ttl_seconds=3600,
