@@ -25,16 +25,23 @@ const COLUMNS = [
   })),
 ];
 
+// The recommended plan's tint runs down its whole column, echoing the ring on its card
+const tint = (recommended: boolean) => (recommended ? "brand.subtle" : "surface");
+
 function CellValue({ value }: { value: ComparisonCell }) {
   if (value === true) {
     return (
-      <Icon color="brand.fg" role="img" aria-label="Included"><LuCheck /></Icon>
+      <Icon color="brand.fg" boxSize="16px" role="img" aria-label="Included"><LuCheck /></Icon>
     );
   }
   if (value === false) {
-    return <Text as="span" color="fg.muted" role="img" aria-label="Not included">—</Text>;
+    return <Text as="span" color="fg.muted" opacity={0.6} role="img" aria-label="Not included">—</Text>;
   }
-  return <Text as="span" fontSize="sm" color="text">{value}</Text>;
+  return (
+    <Text as="span" fontSize="sm" color="text" css={{ fontVariantNumeric: "tabular-nums" }}>
+      {value}
+    </Text>
+  );
 }
 
 export default function PlanComparison() {
@@ -42,24 +49,51 @@ export default function PlanComparison() {
     <Box textAlign="left">
       <Heading as="h3" size="md" color="text" mb={4} textAlign="center">Compare plans</Heading>
 
-      <Box overflowX="auto" border="1px solid" borderColor="line" borderRadius="lg" bg="surface">
-        {/* CHANGED: minW 720px -> 620px (three columns instead of four) */}
+      {/* Scrolls sideways on narrow screens; the first column stays pinned */}
+      <Box
+        overflowX="auto"
+        border="1px solid"
+        borderColor="line"
+        borderRadius="lg"
+        bg="surface"
+        role="region"
+        aria-label="Plan comparison, scrollable"
+        tabIndex={0}
+        _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
+      >
         <Table.Root size="sm" minW="620px">
           <Table.Header>
-            <Table.Row bg="background">
-              {/* CHANGED: label column minW 200px -> 180px */}
-              <Table.ColumnHeader position="sticky" left={0} zIndex={1} bg="background" minW="180px">
-                <Text as="span" fontSize="xs" color="fg.muted">What's included</Text>
+            <Table.Row bg="surface">
+              <Table.ColumnHeader
+                position="sticky"
+                left={0}
+                zIndex={1}
+                bg="surface"
+                minW="180px"
+                borderColor="line"
+                verticalAlign="bottom"
+              >
+                <Text as="span" fontSize="xs" fontWeight="500" color="fg.muted">What&apos;s included</Text>
               </Table.ColumnHeader>
               {COLUMNS.map((col) => (
                 <Table.ColumnHeader
                   key={col.key}
                   textAlign="center"
-                  bg={col.recommended ? "brand.subtle" : "background"}
-                  py={4}
+                  bg={tint(col.recommended)}
+                  borderColor="line"
+                  boxShadow={col.recommended ? "inset 0 2px 0 {colors.brand.focusRing}" : "none"}
+                  py={3}
                 >
-                  <Text fontWeight="600" color="text">{col.name}</Text>
-                  <Text fontSize="lg" fontWeight="700" color="brand.fg" lineHeight="1.2">{col.price}</Text>
+                  <Text fontSize="sm" fontWeight="600" color="text">{col.name}</Text>
+                  <Text
+                    fontSize="md"
+                    fontWeight="700"
+                    color="brand.fg"
+                    lineHeight="1.3"
+                    css={{ fontVariantNumeric: "tabular-nums" }}
+                  >
+                    {col.price}
+                  </Text>
                   <Text fontSize="xs" fontWeight="400" color="fg.muted">{col.note}</Text>
                 </Table.ColumnHeader>
               ))}
@@ -69,22 +103,39 @@ export default function PlanComparison() {
           <Table.Body>
             {SECTIONS.map((section) => (
               <Fragment key={section.title}>
-                <Table.Row>
-                  {/* CHANGED: sentence case instead of uppercase + tracked-out letters */}
+                {/* Quiet subhead: no full-width bar, so the recommended tint stays unbroken */}
+                <Table.Row bg="surface">
                   <Table.Cell
-                    colSpan={COLUMNS.length + 1}
-                    bg="background"
-                    fontSize="sm"
+                    position="sticky"
+                    left={0}
+                    zIndex={1}
+                    bg="surface"
+                    pt={5}
+                    pb={1.5}
+                    fontSize="xs"
                     fontWeight="600"
-                    color="text"
+                    color="fg.muted"
+                    borderColor="transparent"
                   >
                     {section.title}
                   </Table.Cell>
+                  {COLUMNS.map((col) => (
+                    <Table.Cell key={col.key} bg={tint(col.recommended)} borderColor="transparent" />
+                  ))}
                 </Table.Row>
 
                 {section.rows.map((row) => (
-                  <Table.Row key={row.label}>
-                    <Table.Cell position="sticky" left={0} zIndex={1} bg="surface" fontSize="sm" color="text">
+                  <Table.Row key={row.label} bg="surface">
+                    <Table.Cell
+                      position="sticky"
+                      left={0}
+                      zIndex={1}
+                      bg="surface"
+                      py={2.5}
+                      fontSize="sm"
+                      color="text"
+                      borderColor="line"
+                    >
                       {row.label}
                       {row.soon && (
                         <Badge
@@ -103,7 +154,9 @@ export default function PlanComparison() {
                       <Table.Cell
                         key={COLUMNS[i].key}
                         textAlign="center"
-                        bg={COLUMNS[i].recommended ? "brand.subtle" : undefined}
+                        py={2.5}
+                        bg={tint(COLUMNS[i].recommended)}
+                        borderColor="line"
                       >
                         <CellValue value={cell} />
                       </Table.Cell>
@@ -116,7 +169,7 @@ export default function PlanComparison() {
         </Table.Root>
       </Box>
 
-      <Text fontSize="xs" color="fg.muted" mt={3}>
+      <Text fontSize="xs" lineHeight="1.6" color="fg.muted" mt={3}>
         Reply times are targets on business days, not guarantees. Refreshes apply to listings posted
         directly on PerchRole. Enterprise featured listings and refreshes are fair-use capped; contact
         us if you need more.

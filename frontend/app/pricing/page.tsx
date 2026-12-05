@@ -89,14 +89,17 @@ const structuredData = [
 
 export default function PricingPage() {
   return (
-    <Box bg="background" minH="100vh" py={12}>
+    // No minH: a full-viewport height left a blank band between the CTA and the footer
+    <Box bg="background" pt={{ base: 8, md: 12 }} pb={{ base: 10, md: 14 }}>
       {structuredData.map((data, i) => (
         <JsonLd key={i} data={data} />
       ))}
-      <Box maxW="700px" mx="auto" px={4} textAlign="center" mb={8}>
-        {/* as="h1": same visual size, gives the page a real H1 (Chakra v3 Heading defaults to h2) */}
-        <Heading as="h1" size="lg" color="text" mb={3}>Pricing for Employers</Heading>
-        <Text color="fg.muted">
+      <Box maxW="560px" mx="auto" px={4} textAlign="center" mb={{ base: 6, md: 8 }}>
+        {/* as="h1": gives the page a real H1 (Chakra v3 Heading defaults to h2) */}
+        <Heading as="h1" fontSize={{ base: "2xl", md: "3xl" }} color="text" mb={3}>
+          Pricing for Employers
+        </Heading>
+        <Text fontSize={{ base: "sm", md: "md" }} lineHeight="1.6" color="fg.muted">
           {PLANS_LIVE
             ? `PerchRole is free to post on. Feature a single listing for ${FEATURE_PRICING.card.display}, or save with a monthly plan: more featured listings, longer analytics history and faster support.`
             : "PerchRole is free to post on. Featured placement is the only paid option for now: simple, transparent and pay-per-listing. Monthly plans are coming soon."}

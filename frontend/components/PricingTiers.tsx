@@ -18,6 +18,8 @@ import {
 } from "@/lib/pricing";
 import PlanSubscribeButton from "./PlanSubscribeButton";
 
+type CardBg = "background" | "surface";
+
 type TierView = {
   id: string;
   name: string;
@@ -107,7 +109,7 @@ function buildTiers(): TierView[] {
   return [paygTier, ...planTiers];
 }
 
-function TierCard({ tier }: { tier: TierView }) {
+function TierCard({ tier, cardBg }: { tier: TierView; cardBg: CardBg }) {
   const barWidth = `${Math.max(4, Math.round(tier.unitRatio * 100))}%`;
 
   return (
@@ -116,7 +118,7 @@ function TierCard({ tier }: { tier: TierView }) {
       aria-labelledby={`tier-${tier.id}`}
       gap={4}
       p={{ base: 4, md: 5 }}
-      bg="background"
+      bg={cardBg}
       borderRadius="lg"
       // Same 1px border on every card so content never shifts between tiers.
       // The recommended ring is a box-shadow, which also survives the global dark-mode border override.
@@ -191,7 +193,7 @@ function TierCard({ tier }: { tier: TierView }) {
   );
 }
 
-export default function PricingTiers() {
+export default function PricingTiers({ cardBg = "background" }: { cardBg?: CardBg }) {
   const tiers = buildTiers();
   return (
     <SimpleGrid
@@ -202,7 +204,7 @@ export default function PricingTiers() {
       mx="auto"
     >
       {tiers.map((tier) => (
-        <TierCard key={tier.id} tier={tier} />
+        <TierCard key={tier.id} tier={tier} cardBg={cardBg} />
       ))}
     </SimpleGrid>
   );
