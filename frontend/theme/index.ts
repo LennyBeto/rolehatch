@@ -14,6 +14,11 @@ const config = defineConfig({
         "0%": { transform: "translateX(-100%)" },
         "100%": { transform: "translateX(350%)" },
       },
+      // The one non-user-triggered entrance (hero). Consumers set _motionReduce: { animation: "none" }.
+      riseIn: {
+        from: { opacity: 0, transform: "translateY(10px)" },
+        to: { opacity: 1, transform: "translateY(0)" },
+      },
     },
     tokens: {
       colors: {
@@ -32,8 +37,14 @@ const config = defineConfig({
         },
       },
       fonts: {
-        heading: { value: "var(--font-display), var(--font-geist-sans), system-ui, sans-serif" },
-        body: { value: "var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI', sans-serif" },
+        heading: { value: "var(--font-manrope), system-ui, sans-serif" },
+        body: { value: "var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif" },
+      },
+      // Shape hierarchy: pills (borderRadius="full") for chips and CTAs,
+      // card for job cards and panels, field for inputs and selects.
+      radii: {
+        card: { value: "0.75rem" },
+        field: { value: "0.5rem" },
       },
     },
     semanticTokens: {
@@ -41,12 +52,26 @@ const config = defineConfig({
         background: { value: { base: "#F6F5F1", _dark: "#0f1210" } },
         surface: { value: { base: "#FFFFFF", _dark: "#1a1e1c" } },
         text: { value: { base: "#1F2A24", _dark: "#EDEDED" } },
+        // Secondary text. Replaces gray.500 / gray.600, which don't adapt to dark.
+        muted: { value: { base: "#55635B", _dark: "#A3B0A8" } },
         // Hairline border color: warm gray in light, soft white hairline in dark
         line: { value: { base: "#E5E3DD", _dark: "rgba(255, 255, 255, 0.09)" } },
         // Loading placeholders: base fill + the lighter band that sweeps across it
         skeleton: {
           base: { value: { base: "{colors.brand.50}", _dark: "rgba(156, 197, 174, 0.10)" } },
           shine: { value: { base: "#FFFFFF", _dark: "rgba(156, 197, 174, 0.18)" } },
+        },
+        // Forest-green band (hero ledge, footer). Text on it uses band.fg / band.muted.
+        band: {
+          bg: { value: { base: "{colors.brand.500}", _dark: "{colors.brand.800}" } },
+          fg: { value: { base: "#F6F5F1", _dark: "#EDEDED" } },
+          muted: { value: { base: "rgba(246, 245, 241, 0.72)", _dark: "rgba(237, 237, 237, 0.68)" } },
+          line: { value: { base: "rgba(246, 245, 241, 0.18)", _dark: "rgba(246, 245, 241, 0.14)" } },
+        },
+        // Featured job card: sage tint fill plus a brand-colored left edge
+        featured: {
+          bg: { value: { base: "{colors.brand.50}", _dark: "rgba(156, 197, 174, 0.08)" } },
+          edge: { value: { base: "{colors.brand.500}", _dark: "{colors.brand.300}" } },
         },
         brand: {
           solid: { value: "{colors.brand.500}" },
@@ -59,6 +84,26 @@ const config = defineConfig({
           border: { value: { base: "{colors.brand.200}", _dark: "rgba(156, 197, 174, 0.32)" } },
           focusRing: { value: { base: "{colors.brand.500}", _dark: "{colors.brand.300}" } },
         },
+        // Inputs, selects and checkboxes default to the gray palette, so point its
+        // focus ring at the brand green instead of Chakra's default.
+        gray: {
+          focusRing: { value: "{colors.brand.focusRing}" },
+        },
+      },
+      // Low, green-tinted elevation. Use sparingly: header, dialogs, and the search card.
+      shadows: {
+        card: {
+          value: {
+            base: "0 1px 2px rgba(31, 42, 36, 0.04), 0 4px 16px rgba(31, 42, 36, 0.06)",
+            _dark: "0 1px 0 rgba(255, 255, 255, 0.03)",
+          },
+        },
+        raised: {
+          value: {
+            base: "0 8px 28px rgba(31, 42, 36, 0.10)",
+            _dark: "0 8px 28px rgba(0, 0, 0, 0.5)",
+          },
+        },
       },
     },
     recipes: {
@@ -70,17 +115,16 @@ const config = defineConfig({
         },
         variants: {
           variant: {
-            // Solid: keep the full colour, then deepen it (lighten in dark mode)
+            // Solid: light mode steps down the palette (500 -> 600 -> 700) so the label
+            // stays crisp; dark mode keeps the colour and lifts brightness instead.
             solid: {
               _hover: {
-                bg: "colorPalette.solid",
-                filter: "brightness(0.88)",
-                _dark: { filter: "brightness(1.25)" },
+                bg: "colorPalette.600",
+                _dark: { bg: "colorPalette.solid", filter: "brightness(1.25)" },
               },
               _active: {
-                bg: "colorPalette.solid",
-                filter: "brightness(0.78)",
-                _dark: { filter: "brightness(1.4)" },
+                bg: "colorPalette.700",
+                _dark: { bg: "colorPalette.solid", filter: "brightness(1.4)" },
               },
             },
             // Outline: clear tint fill and a stronger border
@@ -99,7 +143,8 @@ const config = defineConfig({
     },
   },
   globalCss: {
-    "h1, h2, h3": { letterSpacing: "-0.02em" },
+    "h1, h2, h3": { letterSpacing: "-0.02em", textWrap: "balance" },
+    p: { textWrap: "pretty" },
   },
 });
 
