@@ -1,8 +1,11 @@
 // frontend/components/Header.tsx
 "use client";
-import { Flex, Heading, HStack, Button, Text, Box, Avatar, IconButton } from "@chakra-ui/react";
+import {
+  Flex, Heading, HStack, Button, Text, Box, Avatar, IconButton, Link as ChakraLink,
+} from "@chakra-ui/react";
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { FaDiscord } from "react-icons/fa";
 import { LuBell, LuMenu, LuX, LuLock } from "react-icons/lu";
 import Logo from "./Logo";
@@ -23,22 +26,6 @@ const NAV_LINKS = [
   { label: "Blog", href: "/blog" },
 ];
 
-const navLinkStyle = {
-  fontSize: "14px",
-  fontWeight: 500,
-  cursor: "pointer",
-  textDecoration: "none",
-  color: "inherit",
-} as const;
-
-const menuLinkStyle = {
-  display: "block",
-  padding: "8px 16px",
-  fontSize: "14px",
-  color: "var(--chakra-colors-text)",
-  textDecoration: "none",
-} as const;
-
 function formatNotificationTime(iso: string) {
   const diffMs = Date.now() - new Date(iso).getTime();
   const diffMins = Math.floor(diffMs / 60000);
@@ -50,9 +37,46 @@ function formatNotificationTime(iso: string) {
   return `${diffDays}d ago`;
 }
 
+// Dropdown / mobile-menu link. Stays a plain <a> so routing is unchanged.
+function MenuLink({
+  href,
+  children,
+  active = false,
+  py = 2,
+}: {
+  href: string;
+  children: ReactNode;
+  active?: boolean;
+  py?: number;
+}) {
+  return (
+    <Box
+      asChild
+      display="block"
+      px={4}
+      py={py}
+      fontSize="sm"
+      fontWeight={active ? 600 : 400}
+      color={active ? "brand.fg" : "text"}
+      bg={active ? "brand.subtle" : "transparent"}
+      textDecoration="none"
+      _hover={{ bg: "brand.subtle", color: "brand.fg" }}
+      _focusVisible={{
+        bg: "brand.subtle",
+        outline: "2px solid",
+        outlineColor: "brand.focusRing",
+        outlineOffset: "-2px",
+      }}
+    >
+      <a href={href} aria-current={active ? "page" : undefined}>{children}</a>
+    </Box>
+  );
+}
+
 export default function Header() {
   const { user } = useAuth();
   const { notifications, unreadCount, markAllRead } = useNotifications();
+  const pathname = usePathname();
   const [modalOpen, setModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -79,6 +103,12 @@ export default function Header() {
     document.addEventListener("pointerdown", handler);
     return () => document.removeEventListener("pointerdown", handler);
   }, []);
+
+  // Visual only: which nav link matches the current page ("/#listings" counts as home)
+  const isActive = (href: string) => {
+    const path = href.split("#")[0] || "/";
+    return path === "/" ? pathname === "/" : pathname.startsWith(path);
+  };
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -133,13 +163,15 @@ export default function Header() {
         align="center"
         gap={{ base: 2, md: 6 }}
         px={{ base: 3, md: 6 }}
-        py={3}
+        py={2}
+        minH="64px"
         bg="surface"
-        borderBottom="1px solid #E5E3DD"
+        borderBottom="1px solid"
+        borderColor="line"
         position="sticky"
         top={0}
         zIndex={10}
-        boxShadow="0 1px 2px rgba(0,0,0,0.03)"
+        boxShadow="card"
         w="100%"
       >
         <Link href="/" style={{ textDecoration: "none" }}>
@@ -148,7 +180,8 @@ export default function Header() {
             <Heading
               as="span"
               fontSize={{ base: "xl", md: "2xl" }}
-              color="brand.500"
+              fontWeight="700"
+              color={{ base: "brand.500", _dark: "brand.300" }}
               lineHeight="1"
               letterSpacing="-0.03em"
             >
@@ -159,10 +192,40 @@ export default function Header() {
 
         {/* Desktop nav */}
         <Flex flex="1" justify="center" display={{ base: "none", md: "flex" }}>
-          <HStack gap={4}>
-            {NAV_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} style={navLinkStyle}>{l.label}</Link>
-            ))}
+          <HStack gap={5}>
+            {NAV_LINKS.map((l) => {
+              const active = isActive(l.href);
+              return (
+                <ChakraLink
+                  asChild
+                  key={l.href}
+                  position="relative"
+                  py={2}
+                  fontSize="sm"
+                  fontWeight="500"
+                  color={active ? "brand.fg" : "muted"}
+                  textDecoration="none"
+                  _hover={{ color: "brand.fg", textDecoration: "none", _after: { transform: "scaleX(1)" } }}
+                  _after={{
+                    content: '""',
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    bottom: "2px",
+                    height: "2px",
+                    borderRadius: "full",
+                    bg: { base: "brand.500", _dark: "brand.300" },
+                    transform: active ? "scaleX(1)" : "scaleX(0)",
+                    transformOrigin: "left",
+                    transition: "transform 0.18s ease",
+                  }}
+                >
+                  <Link href={l.href} aria-current={active ? "page" : undefined}>
+                    {l.label}
+                  </Link>
+                </ChakraLink>
+              );
+            })}
           </HStack>
         </Flex>
 
@@ -197,7 +260,7 @@ export default function Header() {
               _active={{ bg: "transparent" }}
               _focusVisible={{
                 outline: "2px solid",
-                outlineColor: { base: "brand.500", _dark: "brand.50" },
+                outlineColor: "brand.focusRing",
                 outlineOffset: "2px",
               }}
               onClick={(e) => e.preventDefault()}
@@ -250,8 +313,8 @@ export default function Header() {
                     position="absolute"
                     top="4px"
                     right="4px"
-                    bg="red.500"
-                    color="white"
+                    bg={{ base: "brand.solid", _dark: "brand.300" }}
+                    color={{ base: "brand.contrast", _dark: "brand.900" }}
                     borderRadius="full"
                     fontSize="10px"
                     fontWeight="700"
@@ -273,13 +336,14 @@ export default function Header() {
                   // Mobile: pin to screen edges so it can't overflow off-screen.
                   // Desktop: anchored under the bell exactly as before.
                   position={{ base: "fixed", md: "absolute" }}
-                  top={{ base: "60px", md: "calc(100% + 8px)" }}
+                  top={{ base: "68px", md: "calc(100% + 8px)" }}
                   left={{ base: 3, md: "auto" }}
                   right={{ base: 3, md: 0 }}
                   bg="surface"
-                  border="1px solid #E5E3DD"
-                  borderRadius="md"
-                  boxShadow="0 8px 24px rgba(0,0,0,0.12)"
+                  border="1px solid"
+                  borderColor="line"
+                  borderRadius="card"
+                  boxShadow="raised"
                   minW={{ base: "auto", md: "300px" }}
                   maxW={{ base: "none", md: "360px" }}
                   maxH="360px"
@@ -287,18 +351,18 @@ export default function Header() {
                   py={2}
                   zIndex={20}
                 >
-                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="wide">
+                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="600" color="muted">
                     Notifications
                   </Text>
                   {notifications.length === 0 ? (
-                    <Text px={4} py={3} fontSize="sm" color="gray.500">
+                    <Text px={4} py={3} fontSize="sm" color="muted">
                       Nothing yet — activity on your jobs will show up here.
                     </Text>
                   ) : (
                     notifications.map((n) => (
-                      <Box key={n.id} px={4} py={2} _hover={{ bg: "background" }}>
+                      <Box key={n.id} px={4} py={2} _hover={{ bg: "brand.subtle" }}>
                         <Text fontSize="sm" color="text">{n.message}</Text>
-                        <Text fontSize="xs" color="gray.500" mt={0.5}>
+                        <Text fontSize="xs" color="muted" mt={0.5}>
                           {formatNotificationTime(n.createdAt)}
                         </Text>
                       </Box>
@@ -328,10 +392,11 @@ export default function Header() {
                 cursor="pointer"
                 role="button"
                 aria-label="Account menu"
+                _hover={{ outline: "2px solid", outlineColor: "brand.border", outlineOffset: "2px" }}
                 onPointerDown={(e) => { lastPointerType.current = e.pointerType; }}
                 onClick={handleAvatarClick}
               >
-                <Avatar.Fallback name={user.email ?? "User"} />
+                <Avatar.Fallback name={user.email ?? "User"} bg="brand.muted" color="brand.fg" />
               </Avatar.Root>
 
               {menuOpen && (
@@ -340,32 +405,35 @@ export default function Header() {
                   top="calc(100% + 8px)"
                   right={0}
                   bg="surface"
-                  border="1px solid #E5E3DD"
-                  borderRadius="md"
-                  boxShadow="0 8px 24px rgba(0,0,0,0.12)"
+                  border="1px solid"
+                  borderColor="line"
+                  borderRadius="card"
+                  boxShadow="raised"
                   minW="200px"
                   maxH="calc(100vh - 80px)"
                   overflowY="auto"
                   py={2}
                   zIndex={20}
                 >
-                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="wide">
+                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="600" color="muted">
                     Applicant
                   </Text>
-                  <a href="/#listings" style={menuLinkStyle}>Find Jobs</a>
-                  <a href="/applicant/dashboard" style={menuLinkStyle}>Dashboard</a>
+                  <MenuLink href="/#listings">Find Jobs</MenuLink>
+                  <MenuLink href="/applicant/dashboard" active={pathname.startsWith("/applicant")}>
+                    Dashboard
+                  </MenuLink>
 
-                  <Box borderTop="1px solid #E5E3DD" my={2} />
+                  <Box borderTop="1px solid" borderColor="line" my={2} />
 
-                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="700" color="gray.500" textTransform="uppercase" letterSpacing="wide">
+                  <Text px={4} pt={1} pb={2} fontSize="xs" fontWeight="600" color="muted">
                     Employer
                   </Text>
-                  <a href="/post-job" style={menuLinkStyle}>Post a Job</a>
-                  <a href="/dashboard" style={menuLinkStyle}>Dashboard</a>
+                  <MenuLink href="/post-job" active={pathname.startsWith("/post-job")}>Post a Job</MenuLink>
+                  <MenuLink href="/dashboard" active={pathname === "/dashboard"}>Dashboard</MenuLink>
 
-                  <Box borderTop="1px solid #E5E3DD" my={2} />
+                  <Box borderTop="1px solid" borderColor="line" my={2} />
 
-                  <a href="/wallet" style={menuLinkStyle}>Wallet</a>
+                  <MenuLink href="/wallet" active={pathname.startsWith("/wallet")}>Wallet</MenuLink>
 
                   <Box
                     as="button"
@@ -375,8 +443,14 @@ export default function Header() {
                     px={4}
                     py={2}
                     fontSize="sm"
-                    color="red.500"
-                    _hover={{ bg: "background" }}
+                    color={{ base: "red.600", _dark: "red.300" }}
+                    _hover={{ bg: "brand.subtle" }}
+                    _focusVisible={{
+                      bg: "brand.subtle",
+                      outline: "2px solid",
+                      outlineColor: "brand.focusRing",
+                      outlineOffset: "-2px",
+                    }}
                     onClick={handleSignOut}
                   >
                     Sign Out
@@ -386,15 +460,21 @@ export default function Header() {
             </Box>
           ) : (
             <>
-              <Text
+              <Box
+                as="button"
                 display={{ base: "none", md: "block" }}
                 fontSize="sm"
                 fontWeight="500"
+                color="text"
                 cursor="pointer"
+                px={3}
+                py={1.5}
+                borderRadius="full"
+                _hover={{ bg: "brand.subtle", color: "brand.fg" }}
                 onClick={() => setModalOpen(true)}
               >
                 Login
-              </Text>
+              </Box>
               <Button
                 colorPalette="brand"
                 size="sm"
@@ -422,24 +502,27 @@ export default function Header() {
             {navOpen && (
               <Box
                 position="fixed"
-                top="60px"
+                top="68px"
                 left={3}
                 right={3}
+                maxH="calc(100dvh - 80px)"
+                overflowY="auto"
                 bg="surface"
-                border="1px solid #E5E3DD"
-                borderRadius="md"
-                boxShadow="0 8px 24px rgba(0,0,0,0.12)"
+                border="1px solid"
+                borderColor="line"
+                borderRadius="card"
+                boxShadow="raised"
                 py={2}
                 zIndex={20}
               >
                 {NAV_LINKS.map((l) => (
-                  <a key={l.href} href={l.href} style={{ ...menuLinkStyle, padding: "12px 16px" }}>
+                  <MenuLink key={l.href} href={l.href} py={3} active={isActive(l.href)}>
                     {l.label}
-                  </a>
+                  </MenuLink>
                 ))}
                 {!user && (
                   <>
-                    <Box borderTop="1px solid #E5E3DD" my={2} />
+                    <Box borderTop="1px solid" borderColor="line" my={2} />
                     <Box
                       as="button"
                       display="block"
@@ -448,6 +531,14 @@ export default function Header() {
                       px={4}
                       py={3}
                       fontSize="sm"
+                      color="text"
+                      _hover={{ bg: "brand.subtle", color: "brand.fg" }}
+                      _focusVisible={{
+                        bg: "brand.subtle",
+                        outline: "2px solid",
+                        outlineColor: "brand.focusRing",
+                        outlineOffset: "-2px",
+                      }}
                       onClick={() => {
                         setNavOpen(false);
                         setModalOpen(true);
