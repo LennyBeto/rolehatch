@@ -4,20 +4,14 @@ import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import { Providers } from "./providers";
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import localFont from "next/font/local";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-// Fonts are self-hosted (no Google Fonts fetch at build time), so Docker/CI builds
-// work offline. GeistSans/GeistMono expose --font-geist-sans / --font-geist-mono.
-//
-// Display face for headings; wired to the Chakra `heading` font token in theme/index.ts.
-// Served from the @fontsource-variable package, still exposed as --font-display.
-const display = localFont({
-  src: "../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
-  variable: "--font-display",
+// Self-hosted variable font, avoiding build-time or runtime requests to Google Fonts.
+const manrope = localFont({
+  src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  variable: "--font-manrope",
   weight: "200 800",
   display: "swap",
 });
@@ -110,7 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${manrope.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
