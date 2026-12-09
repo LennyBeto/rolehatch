@@ -1,6 +1,6 @@
 // frontend/components/QuickFilterChips.tsx
 "use client";
-import { Wrap, Button } from "@chakra-ui/react";
+import { Box, Flex, Button } from "@chakra-ui/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const CHIPS = [
@@ -63,22 +63,46 @@ export default function QuickFilterChips() {
   };
 
   return (
-    <Wrap gap={2} justify="center" pb={6}>
-      {CHIPS.map((chip) => {
-        const active = isActive(chip.type, chip.value);
-        return (
-          <Button
-            key={chip.label}
-            size="sm"
-            borderRadius="full"
-            variant={active ? "solid" : "outline"}
-            colorPalette="brand"
-            onClick={() => toggleChip(chip.type, chip.value)}
-          >
-            {chip.label}
-          </Button>
-        );
-      })}
-    </Wrap>
+    <Box pb={6}>
+      {/* Phones: one scrollable row with snap and a right-edge fade. md+: wraps, left-aligned. */}
+      <Flex
+        role="group"
+        aria-label="Quick filters"
+        gap={2}
+        flexWrap={{ base: "nowrap", md: "wrap" }}
+        overflowX={{ base: "auto", md: "visible" }}
+        scrollSnapType="x proximity"
+        pb={1}
+        css={{
+          scrollbarWidth: "none",
+          "&::-webkit-scrollbar": { display: "none" },
+          "@media (max-width: 47.99em)": {
+            maskImage: "linear-gradient(to right, black calc(100% - 28px), transparent)",
+          },
+        }}
+      >
+        {CHIPS.map((chip) => {
+          const active = isActive(chip.type, chip.value);
+          return (
+            <Button
+              key={chip.label}
+              size="sm"
+              borderRadius="full"
+              fontWeight="500"
+              flexShrink={0}
+              scrollSnapAlign="start"
+              variant={active ? "solid" : "outline"}
+              colorPalette="brand"
+              bg={active ? undefined : "surface"}
+              borderColor={active ? undefined : "brand.border"}
+              aria-pressed={active}
+              onClick={() => toggleChip(chip.type, chip.value)}
+            >
+              {chip.label}
+            </Button>
+          );
+        })}
+      </Flex>
+    </Box>
   );
 }
