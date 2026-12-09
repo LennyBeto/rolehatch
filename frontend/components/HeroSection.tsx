@@ -20,6 +20,15 @@ const CATEGORIES = createListCollection({
   ],
 });
 
+// How far the search card hangs over the green band (the "perch").
+const PERCH = "28px";
+
+const riseIn = (delayMs: number) => ({
+  animation: "riseIn 0.4s ease-out both",
+  animationDelay: `${delayMs}ms`,
+  _motionReduce: { animation: "none" },
+});
+
 export default function HeroSection() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -61,115 +70,160 @@ export default function HeroSection() {
   };
 
   return (
-    <Box bg="background" py={{ base: 10, md: 20 }} px={4} textAlign="center">
-      <Heading
-        as="h1"
-        fontSize={{ base: "2xl", md: "4xl" }}
-        color="text"
-        mb={4}
-        fontWeight="700"
-      >
-        Find Verified Global Tech Jobs, Sourced Directly From Employers
-      </Heading>
-      <Text color="gray.600" fontSize={{ base: "md", md: "lg" }} mt={1} mb={8} maxW="600px" mx="auto">
-        PerchRole pulls listings straight from company career pages — no reposts,
-        no stale ads. Free for job seekers, always.
-      </Text>
+    <Box>
+      {/* Cream top: headline, subhead and the search card */}
+      <Box bg="background" pt={{ base: 8, md: 16 }}>
+        <Box maxW="1200px" mx="auto" px={4}>
+          <Heading
+            as="h1"
+            fontSize="clamp(1.5rem, 4.5vw, 2.75rem)"
+            lineHeight="1.08"
+            fontWeight="700"
+            color="text"
+            maxW="24ch"
+            mb={4}
+            {...riseIn(0)}
+          >
+            Find Verified Global Tech Jobs, Sourced Directly From Employers
+          </Heading>
+          <Text
+            color="muted"
+            fontSize={{ base: "md", md: "lg" }}
+            maxW="52ch"
+            mb={{ base: 6, md: 8 }}
+            {...riseIn(60)}
+          >
+            PerchRole pulls listings straight from company career pages — no reposts,
+            no stale ads. Free for job seekers, always.
+          </Text>
 
-      <Box
-        as="form"
-        onSubmit={handleSearch}
-        bg="surface"
-        p={{ base: 3, md: 4 }}
-        borderRadius="lg"
-        boxShadow="0 4px 20px rgba(0,0,0,0.06)"
-        maxW="900px"
-        mx="auto"
-        border="1px solid #E5E3DD"
-      >
-        <Flex direction={{ base: "column", md: "row" }} gap={3} w="full">
-          {/* flex ratios apply only in row mode (md+). In column mode they collapse the height. */}
-          <Input
-            placeholder="Job title or keyword"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            size="lg"
-            minH="48px"
-            flex={{ base: "none", md: 2 }}
-            minW={0}
-            w={{ base: "full", md: "auto" }}
-          />
-          <Input
-            placeholder="Location or Remote"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            size="lg"
-            minH="48px"
-            flex={{ base: "none", md: 1 }}
-            minW={0}
-            w={{ base: "full", md: "auto" }}
-          />
-          <Select.Root
-            collection={CATEGORIES}
-            value={category}
-            onValueChange={(e) => setCategory(e.value)}
-            size="lg"
-            flex={{ base: "none", md: 1 }}
-            minW={0}
-            w={{ base: "full", md: "auto" }}
+          <Box
+            as="form"
+            role="search"
+            onSubmit={handleSearch}
+            position="relative"
+            zIndex={1}
+            bg="surface"
+            p={{ base: 3, md: 4 }}
+            borderRadius="card"
+            boxShadow="raised"
+            border="1px solid"
+            borderColor="line"
+            {...riseIn(120)}
           >
-            <Select.Control>
-              <Select.Trigger minH="48px">
-                <Select.ValueText placeholder="Category" />
-              </Select.Trigger>
-            </Select.Control>
-            <Portal>
-              <Select.Positioner>
-                <Select.Content>
-                  {CATEGORIES.items.map((item) => (
-                    <Select.Item key={item.value} item={item}>
-                      {item.label}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Positioner>
-            </Portal>
-          </Select.Root>
-          <Button
-            type="submit"
-            colorPalette="brand"
-            size="lg"
-            px={8}
-            minH="48px"
-            w={{ base: "full", md: "auto" }}
-            flexShrink={0}
-          >
-            Find Jobs
-          </Button>
-        </Flex>
+            <Flex direction={{ base: "column", md: "row" }} gap={3} w="full">
+              {/* flex ratios apply only in row mode (md+). In column mode they collapse the height. */}
+              <Input
+                placeholder="Job title or keyword"
+                aria-label="Job title or keyword"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                size="lg"
+                minH="48px"
+                bg="background"
+                borderColor="line"
+                borderRadius="field"
+                flex={{ base: "none", md: 2 }}
+                minW={0}
+                w={{ base: "full", md: "auto" }}
+              />
+              <Input
+                placeholder="Location or Remote"
+                aria-label="Location or Remote"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                size="lg"
+                minH="48px"
+                bg="background"
+                borderColor="line"
+                borderRadius="field"
+                flex={{ base: "none", md: 1 }}
+                minW={0}
+                w={{ base: "full", md: "auto" }}
+              />
+              <Select.Root
+                collection={CATEGORIES}
+                value={category}
+                onValueChange={(e) => setCategory(e.value)}
+                size="lg"
+                flex={{ base: "none", md: 1 }}
+                minW={0}
+                w={{ base: "full", md: "auto" }}
+              >
+                <Select.Control>
+                  <Select.Trigger minH="48px" bg="background" borderColor="line" borderRadius="field">
+                    <Select.ValueText placeholder="Category" />
+                  </Select.Trigger>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner>
+                    <Select.Content>
+                      {CATEGORIES.items.map((item) => (
+                        <Select.Item key={item.value} item={item}>
+                          {item.label}
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+              <Button
+                type="submit"
+                colorPalette="brand"
+                size="lg"
+                px={8}
+                minH="48px"
+                borderRadius="field"
+                w={{ base: "full", md: "auto" }}
+                flexShrink={0}
+              >
+                Find Jobs
+              </Button>
+            </Flex>
+          </Box>
+        </Box>
       </Box>
 
-      <HStack justify="center" gap={3} mt={8} flexWrap="wrap">
-        <Button
-          asChild
-          variant="outline"
-          colorPalette="brand"
-          size={{ base: "md", md: "lg" }}
-          borderRadius="full"
-          px={8}
-        >
-          <Link href="/post-job">Post a Job</Link>
-        </Button>
-        <Button
-          asChild
-          colorPalette="brand"
-          size={{ base: "md", md: "lg" }}
-          borderRadius="full"
-          px={8}
-        >
-          <a href="/#listings" onClick={handleBrowseAll}>Browse All Jobs</a>
-        </Button>
-      </HStack>
+      {/* Forest-green ledge: the card above overlaps its top edge by PERCH */}
+      <Box
+        bg="band.bg"
+        color="band.fg"
+        mt={`-${PERCH}`}
+        pt={`calc(${PERCH} + 1.5rem)`}
+        pb={{ base: 6, md: 8 }}
+      >
+        <Box maxW="1200px" mx="auto" px={4}>
+          <HStack gap={3} flexWrap="wrap">
+            <Button
+              asChild
+              variant="plain"
+              size={{ base: "md", md: "lg" }}
+              borderRadius="full"
+              px={8}
+              color="band.fg"
+              border="1px solid"
+              borderColor="band.muted"
+              _hover={{ bg: "band.line" }}
+              _focusVisible={{ outline: "2px solid", outlineColor: "band.fg", outlineOffset: "2px" }}
+            >
+              <Link href="/post-job">Post a Job</Link>
+            </Button>
+            <Button
+              asChild
+              variant="plain"
+              size={{ base: "md", md: "lg" }}
+              borderRadius="full"
+              px={8}
+              bg="band.fg"
+              color="brand.900"
+              _hover={{ bg: "brand.100" }}
+              _focusVisible={{ outline: "2px solid", outlineColor: "band.fg", outlineOffset: "2px" }}
+            >
+              <a href="/#listings" onClick={handleBrowseAll}>Browse All Jobs</a>
+            </Button>
+          </HStack>
+        </Box>
+      </Box>
     </Box>
   );
 }
