@@ -1,6 +1,7 @@
 // frontend/components/JobList.tsx — wrap the results in a gated overlay when signed out
 "use client";
-import { Box, Heading, Text, Stack, Center, HStack, Button } from "@chakra-ui/react";
+import { Box, Heading, Text, Stack, Center, Flex, HStack, Button } from "@chakra-ui/react";
+import { LuSearch } from "react-icons/lu";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
@@ -31,6 +32,7 @@ export default function JobList() {
   const [matchSort, setMatchSort] = useState(false);
 
   const currentPage = Number(searchParams.get("page") ?? 1);
+  const hasFilters = searchParams.toString().length > 0;
 
   useEffect(() => {
     let cancelled = false; // ignore responses from superseded requests
@@ -103,6 +105,11 @@ export default function JobList() {
     router.push(`/?${params.toString()}#listings`);
   };
 
+  // Same reset as "Browse All Jobs" in the hero: drop every search/filter param
+  const clearFilters = () => {
+    router.push("/#listings");
+  };
+
   // One toolbar row: Date posted first, Sort by Best Match beside it.
   // Rendered in every state (loading / error / empty) so the filter never disappears.
   const toolbar = (
@@ -133,7 +140,16 @@ export default function JobList() {
     return (
       <Stack gap={6}>
         {toolbar}
-        <Center py={20}><Text color="gray.500">Couldn&apos;t load jobs. Please try again.</Text></Center>
+        <Center
+          py={16}
+          px={4}
+          bg="surface"
+          borderWidth="1px"
+          borderColor="line"
+          borderRadius="card"
+        >
+          <Text color="muted" textAlign="center">Couldn&apos;t load jobs. Please try again.</Text>
+        </Center>
       </Stack>
     );
   }
@@ -141,7 +157,44 @@ export default function JobList() {
     return (
       <Stack gap={6}>
         {toolbar}
-        <Center py={20}><Text color="gray.500">No jobs match your filters.</Text></Center>
+        <Flex
+          direction="column"
+          align="center"
+          textAlign="center"
+          gap={3}
+          py={16}
+          px={4}
+          bg="surface"
+          borderWidth="1px"
+          borderColor="line"
+          borderRadius="card"
+        >
+          <Flex
+            align="center"
+            justify="center"
+            boxSize="48px"
+            borderRadius="full"
+            bg="brand.subtle"
+            color="brand.fg"
+          >
+            <LuSearch size={22} aria-hidden="true" />
+          </Flex>
+          <Heading as="h2" size="md" color="text">No jobs match your filters.</Heading>
+          <Text color="muted" fontSize="sm" maxW="36ch">
+            Try removing a filter or widening your search.
+          </Text>
+          {hasFilters && (
+            <Button
+              colorPalette="brand"
+              variant="outline"
+              size="sm"
+              borderRadius="full"
+              onClick={clearFilters}
+            >
+              Clear filters
+            </Button>
+          )}
+        </Flex>
       </Stack>
     );
   }
@@ -156,8 +209,8 @@ export default function JobList() {
 
       {user && !matchSort && featured.length > 0 && (
         <Box>
-          <Heading size="sm" color="gray.500" mb={3} textTransform="uppercase" letterSpacing="wide">
-            Featured Roles
+          <Heading as="h2" size="sm" color="muted" fontWeight="600" mb={3}>
+            Featured roles
           </Heading>
           <Stack gap={4}>
             {featured.map((job) => <JobCard key={job.id} job={job} />)}
@@ -167,8 +220,8 @@ export default function JobList() {
 
       <Box>
         {user && !matchSort && featured.length > 0 && (
-          <Heading size="sm" color="gray.500" mb={3} textTransform="uppercase" letterSpacing="wide">
-            All Jobs
+          <Heading as="h2" size="sm" color="muted" fontWeight="600" mb={3}>
+            All jobs
           </Heading>
         )}
         <Stack gap={4}>
@@ -180,29 +233,33 @@ export default function JobList() {
         <Box
           textAlign="center"
           py={8}
-          bg="surface"
+          px={4}
+          bg="brand.subtle"
           borderWidth="1px"
-          borderStyle="dashed"
-          borderColor="line"
-          borderRadius="lg"
+          borderColor="brand.border"
+          borderRadius="card"
         >
-          <Text color="text" fontWeight="600" mb={1}>
+          <Heading as="p" size="md" color="text" mb={1}>
             {data.total - SIGNED_OUT_PREVIEW_COUNT}+ more jobs waiting
-          </Text>
-          <Text color="gray.600" fontSize="sm" mb={4}>
+          </Heading>
+          <Text color="muted" fontSize="sm" mb={4}>
             Sign in free to see every listing and apply directly.
           </Text>
           <Box
             as="button"
             onClick={() => setModalOpen(true)}
-            bg="brand.500"
-            color="white"
+            bg={{ base: "brand.solid", _dark: "brand.300" }}
+            color={{ base: "brand.contrast", _dark: "brand.900" }}
             px={6}
-            py={2}
+            py={2.5}
+            minH="44px"
             borderRadius="full"
             fontSize="sm"
             fontWeight="600"
             cursor="pointer"
+            transition="background-color 0.15s ease"
+            _hover={{ bg: { base: "brand.600", _dark: "brand.200" } }}
+            _active={{ bg: { base: "brand.700", _dark: "brand.100" } }}
           >
             Sign In Free
           </Box>
