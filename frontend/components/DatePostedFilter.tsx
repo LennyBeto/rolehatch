@@ -58,13 +58,13 @@ function DateOption({
       gap={3}
       minH="44px"
       px={3}
-      borderRadius="md"
+      borderRadius="field"
       cursor="pointer"
-      bg={checked ? { base: "brand.50", _dark: "brand.700" } : "transparent"}
-      color={checked ? "text" : { base: "gray.700", _dark: "gray.300" }}
+      bg={checked ? "brand.subtle" : "transparent"}
+      color="text"
       fontWeight={checked ? "600" : "400"}
       transition="background 0.15s ease"
-      _hover={checked ? undefined : { bg: { base: "blackAlpha.50", _dark: "whiteAlpha.100" } }}
+      _hover={checked ? undefined : { bg: "background" }}
       _motionReduce={{ transition: "none" }}
       css={{
         "&:has(input:focus-visible)": {
@@ -95,7 +95,7 @@ function DateOption({
         display="flex"
         alignItems="center"
         justifyContent="center"
-        color={checked ? { base: "brand.500", _dark: "brand.300" } : { base: "gray.400", _dark: "gray.500" }}
+        color={checked ? { base: "brand.500", _dark: "brand.300" } : "muted"}
         boxShadow="inset 0 0 0 2px"
       >
         {checked && <Box boxSize="10px" borderRadius="full" bg="currentColor" />}
@@ -138,6 +138,8 @@ export default function DatePostedFilter() {
         borderRadius="full"
         colorPalette="brand"
         variant={isActive ? "solid" : "outline"}
+        bg={isActive ? undefined : "surface"}
+        borderColor={isActive ? undefined : "brand.border"}
         onClick={openPanel}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -158,7 +160,7 @@ export default function DatePostedFilter() {
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
-            <Dialog.Content bg="surface" color="text" borderRadius="xl">
+            <Dialog.Content bg="surface" color="text" borderRadius="card" boxShadow="raised">
               <Dialog.Header
                 justifyContent="space-between"
                 alignItems="center"
@@ -166,7 +168,7 @@ export default function DatePostedFilter() {
                 borderBottom="1px solid"
                 borderColor="line"
               >
-                <Dialog.Title fontSize="md" fontWeight="700">Date posted</Dialog.Title>
+                <Dialog.Title fontFamily="heading" fontSize="md" fontWeight="700">Date posted</Dialog.Title>
                 <Button size="xs" variant="ghost" onClick={() => setDraft("all")} disabled={draft === "all"}>
                   Clear
                 </Button>
