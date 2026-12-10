@@ -3,7 +3,7 @@
 import {
   Box, Heading, CheckboxGroup, Checkbox, VStack, Slider, Text, Wrap,
 } from "@chakra-ui/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const REMOTE_TYPES = [
@@ -32,7 +32,34 @@ const LANGUAGES = [
 const SALARY_MIN = 0;
 const SALARY_MAX = 300; // slider ceiling; at max the upper bound means "$300k+" (no cap)
 
-export default function FilterSidebar() {
+// Shared checkbox look: brand fill when checked (sage in dark mode), and a 1px outline
+// when unchecked so the box stays visible in dark mode.
+const checkboxControlProps = {
+  outline: "1px solid",
+  outlineColor: "brand.border",
+  outlineOffset: "-1px",
+  _checked: {
+    bg: { base: "brand.solid", _dark: "brand.300" },
+    color: { base: "brand.contrast", _dark: "brand.900" },
+  },
+} as const;
+
+function Section({ title, first = false, children }: { title: string; first?: boolean; children: ReactNode }) {
+  return (
+    <Box
+      pt={first ? 0 : 5}
+      mt={first ? 0 : 5}
+      borderTop={first ? undefined : "1px solid"}
+      borderColor="line"
+    >
+      <Heading as="h3" size="sm" fontWeight="600" color="text" mb={3}>{title}</Heading>
+      {children}
+    </Box>
+  );
+}
+
+// variant="bare" drops the card chrome so the sidebar can sit inside the mobile drawer.
+export default function FilterSidebar({ variant = "card" }: { variant?: "card" | "bare" } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -88,98 +115,120 @@ export default function FilterSidebar() {
 
   const maxLabel = shown[1] >= SALARY_MAX ? `$${SALARY_MAX}k+` : `$${shown[1]}k`;
 
+  const chrome =
+    variant === "card"
+      ? { bg: "surface", p: 4, borderRadius: "card", borderWidth: "1px", borderColor: "line" }
+      : {};
+
   return (
-    <Box bg="surface" p={4} borderRadius="md" borderWidth="1px" borderColor="line">
-      <Heading size="sm" mb={3}>Environment</Heading>
-      <CheckboxGroup
-        colorPalette="brand"
-        value={selectedRemoteTypes}
-        onValueChange={handleRemoteTypeChange}
-      >
-        <VStack gap={2} mb={5} align="stretch">
-          {REMOTE_TYPES.map((type) => (
-            <Checkbox.Root key={type.value} value={type.value}>
-              <Checkbox.HiddenInput />
-              <Checkbox.Control />
-              <Checkbox.Label>{type.label}</Checkbox.Label>
-            </Checkbox.Root>
-          ))}
+    <Box {...chrome}>
+      <Section title="Environment" first>
+        <CheckboxGroup
+          colorPalette="brand"
+          value={selectedRemoteTypes}
+          onValueChange={handleRemoteTypeChange}
+        >
+          <VStack gap={2} align="stretch">
+            {REMOTE_TYPES.map((type) => (
+              <Checkbox.Root key={type.value} value={type.value}>
+                <Checkbox.HiddenInput />
+                <Checkbox.Control {...checkboxControlProps} />
+                <Checkbox.Label fontSize="sm">{type.label}</Checkbox.Label>
+              </Checkbox.Root>
+            ))}
+          </VStack>
+        </CheckboxGroup>
+      </Section>
+
+      <Section title="Region & visa">
+        <VStack gap={2} mb={2} align="stretch">
+          <Checkbox.Root
+            colorPalette="brand"
+            checked={openToAfrica}
+            onCheckedChange={(e) => updateParams({ open_to_africa: e.checked === true ? "1" : null })}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control {...checkboxControlProps} />
+            <Checkbox.Label fontSize="sm">Open to Africa</Checkbox.Label>
+          </Checkbox.Root>
+          <Checkbox.Root
+            colorPalette="brand"
+            checked={visaSponsorship}
+            onCheckedChange={(e) => updateParams({ visa_sponsorship: e.checked === true ? "1" : null })}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control {...checkboxControlProps} />
+            <Checkbox.Label fontSize="sm">Visa sponsorship / relocation</Checkbox.Label>
+          </Checkbox.Root>
         </VStack>
-      </CheckboxGroup>
+        <Text fontSize="xs" color="muted">
+          Detected from each listing&apos;s location and description. Confirm with the employer.
+        </Text>
+      </Section>
 
-      <Heading size="sm" mb={3}>Region &amp; visa</Heading>
-      <VStack gap={2} mb={1} align="stretch">
+      <Section title="Languages">
+        <CheckboxGroup
+          colorPalette="brand"
+          value={selectedLanguages}
+          onValueChange={handleLanguageChange}
+        >
+          <Wrap gap={3}>
+            {LANGUAGES.map((lang) => (
+              <Checkbox.Root key={lang.value} value={lang.value}>
+                <Checkbox.HiddenInput />
+                <Checkbox.Control {...checkboxControlProps} />
+                <Checkbox.Label fontSize="sm">{lang.label}</Checkbox.Label>
+              </Checkbox.Root>
+            ))}
+          </Wrap>
+        </CheckboxGroup>
+      </Section>
+
+      <Section title="Salary ($k/yr)">
+        <Slider.Root
+          colorPalette="brand"
+          min={SALARY_MIN}
+          max={SALARY_MAX}
+          step={10}
+          minStepsBetweenThumbs={1}
+          value={shown}
+          onValueChange={(e) => setDraft({ base: urlKey, value: e.value })}
+          onValueChangeEnd={(e) => commitSalary(e.value)}
+          mb={2}
+        >
+          <Slider.Control>
+            <Slider.Track bg="brand.emphasized">
+              <Slider.Range bg={{ base: "brand.solid", _dark: "brand.300" }} />
+            </Slider.Track>
+            {[0, 1].map((i) => (
+              <Slider.Thumb
+                key={i}
+                index={i}
+                boxSize="22px"
+                borderWidth="0"
+                bg={{ base: "brand.solid", _dark: "brand.300" }}
+                outline="3px solid"
+                outlineColor="surface"
+              >
+                <Slider.HiddenInput />
+              </Slider.Thumb>
+            ))}
+          </Slider.Control>
+        </Slider.Root>
+        <Text fontSize="sm" color="muted" mb={3} css={{ fontVariantNumeric: "tabular-nums" }}>
+          ${shown[0]}k – {maxLabel}
+        </Text>
+
         <Checkbox.Root
           colorPalette="brand"
-          checked={openToAfrica}
-          onCheckedChange={(e) => updateParams({ open_to_africa: e.checked === true ? "1" : null })}
+          checked={includeUnlisted}
+          onCheckedChange={(e) => updateParams({ hide_unlisted: e.checked ? null : "1" })}
         >
           <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label>Open to Africa</Checkbox.Label>
+          <Checkbox.Control {...checkboxControlProps} />
+          <Checkbox.Label fontSize="sm">Include jobs without a listed salary</Checkbox.Label>
         </Checkbox.Root>
-        <Checkbox.Root
-          colorPalette="brand"
-          checked={visaSponsorship}
-          onCheckedChange={(e) => updateParams({ visa_sponsorship: e.checked === true ? "1" : null })}
-        >
-          <Checkbox.HiddenInput />
-          <Checkbox.Control />
-          <Checkbox.Label>Visa sponsorship / relocation</Checkbox.Label>
-        </Checkbox.Root>
-      </VStack>
-      <Text fontSize="xs" color="gray.600" mb={5}>
-        Detected from each listing&apos;s location and description. Confirm with the employer.
-      </Text>
-
-      <Heading size="sm" mb={3}>Languages</Heading>
-      <CheckboxGroup
-        colorPalette="brand"
-        value={selectedLanguages}
-        onValueChange={handleLanguageChange}
-      >
-        <Wrap gap={3} mb={5}>
-          {LANGUAGES.map((lang) => (
-            <Checkbox.Root key={lang.value} value={lang.value}>
-              <Checkbox.HiddenInput />
-              <Checkbox.Control />
-              <Checkbox.Label>{lang.label}</Checkbox.Label>
-            </Checkbox.Root>
-          ))}
-        </Wrap>
-      </CheckboxGroup>
-
-      <Heading size="sm" mb={3}>Salary ($k/yr)</Heading>
-      <Slider.Root
-        colorPalette="brand"
-        min={SALARY_MIN}
-        max={SALARY_MAX}
-        step={10}
-        minStepsBetweenThumbs={1}
-        value={shown}
-        onValueChange={(e) => setDraft({ base: urlKey, value: e.value })}
-        onValueChangeEnd={(e) => commitSalary(e.value)}
-        mb={2}
-      >
-        <Slider.Control>
-          <Slider.Track>
-            <Slider.Range />
-          </Slider.Track>
-          <Slider.Thumb index={0}><Slider.HiddenInput /></Slider.Thumb>
-          <Slider.Thumb index={1}><Slider.HiddenInput /></Slider.Thumb>
-        </Slider.Control>
-      </Slider.Root>
-      <Text fontSize="sm" color="gray.600" mb={3}>${shown[0]}k – {maxLabel}</Text>
-
-      <Checkbox.Root
-        colorPalette="brand"
-        checked={includeUnlisted}
-        onCheckedChange={(e) => updateParams({ hide_unlisted: e.checked ? null : "1" })}
-      >
-        <Checkbox.HiddenInput />
-        <Checkbox.Control />
-        <Checkbox.Label fontSize="sm">Include jobs without a listed salary</Checkbox.Label>
-      </Checkbox.Root>
+      </Section>
     </Box>
   );
 }
