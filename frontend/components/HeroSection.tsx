@@ -4,7 +4,7 @@ import {
   Box, Heading, Text, Input, Button, Flex, HStack, createListCollection,
   Select, Portal,
 } from "@chakra-ui/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
@@ -29,7 +29,8 @@ const riseIn = (delayMs: number) => ({
   _motionReduce: { animation: "none" },
 });
 
-export default function HeroSection() {
+// `children` renders inside the green band (page.tsx passes the quick-filter chips).
+export default function HeroSection({ children }: { children?: ReactNode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -193,7 +194,16 @@ export default function HeroSection() {
         pb={{ base: 6, md: 8 }}
       >
         <Box maxW="1200px" mx="auto" px={4}>
-          <HStack gap={3} flexWrap="wrap">
+          {children}
+
+          <HStack
+            gap={3}
+            flexWrap="wrap"
+            mt={children ? 5 : 0}
+            pt={children ? 5 : 0}
+            borderTop={children ? "1px solid" : "none"}
+            borderColor="band.line"
+          >
             <Button
               asChild
               variant="plain"
