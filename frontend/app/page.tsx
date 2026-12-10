@@ -52,12 +52,12 @@ export default function HomePage() {
         <JsonLd key={i} data={data} />
       ))}
       <Suspense fallback={<HomeSkeleton />}>
-        <HeroSection />
-        <SocialProof />
-        <Box maxW="1200px" mx="auto" px={4} pt={6}>
+        {/* Quick-filter chips sit on the hero's forest-green band */}
+        <HeroSection>
           <QuickFilterChips />
-        </Box>
-        <Flex id="listings" maxW="1200px" mx="auto" gap={6} px={4} pb={10} scrollMarginTop="80px">
+        </HeroSection>
+        <SocialProof />
+        <Flex id="listings" maxW="1200px" mx="auto" gap={6} px={4} pt={6} pb={10} scrollMarginTop="80px">
           <Box
             w="280px"
             flexShrink={0}
