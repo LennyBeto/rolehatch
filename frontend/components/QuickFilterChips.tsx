@@ -1,6 +1,6 @@
 // frontend/components/QuickFilterChips.tsx
 "use client";
-import { Box, Flex, Button } from "@chakra-ui/react";
+import { Flex, Button } from "@chakra-ui/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const CHIPS = [
@@ -62,47 +62,51 @@ export default function QuickFilterChips() {
     router.push(`/?${params.toString()}#listings`);
   };
 
+  // Lives on the forest-green band: light-on-green pills. Phones get one scrollable row
+  // with snap and a right-edge fade; md+ wraps. The small padding keeps focus rings from
+  // being clipped by the scroll container.
   return (
-    <Box pb={6}>
-      {/* Phones: one scrollable row with snap and a right-edge fade. md+: wraps, left-aligned. */}
-      <Flex
-        role="group"
-        aria-label="Quick filters"
-        gap={2}
-        flexWrap={{ base: "nowrap", md: "wrap" }}
-        overflowX={{ base: "auto", md: "visible" }}
-        scrollSnapType="x proximity"
-        pb={1}
-        css={{
-          scrollbarWidth: "none",
-          "&::-webkit-scrollbar": { display: "none" },
-          "@media (max-width: 47.99em)": {
-            maskImage: "linear-gradient(to right, black calc(100% - 28px), transparent)",
-          },
-        }}
-      >
-        {CHIPS.map((chip) => {
-          const active = isActive(chip.type, chip.value);
-          return (
-            <Button
-              key={chip.label}
-              size="sm"
-              borderRadius="full"
-              fontWeight="500"
-              flexShrink={0}
-              scrollSnapAlign="start"
-              variant={active ? "solid" : "outline"}
-              colorPalette="brand"
-              bg={active ? undefined : "surface"}
-              borderColor={active ? undefined : "brand.border"}
-              aria-pressed={active}
-              onClick={() => toggleChip(chip.type, chip.value)}
-            >
-              {chip.label}
-            </Button>
-          );
-        })}
-      </Flex>
-    </Box>
+    <Flex
+      role="group"
+      aria-label="Quick filters"
+      gap={2}
+      flexWrap={{ base: "nowrap", md: "wrap" }}
+      overflowX={{ base: "auto", md: "visible" }}
+      scrollSnapType="x proximity"
+      p={1}
+      m={-1}
+      css={{
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+        "@media (max-width: 47.99em)": {
+          maskImage: "linear-gradient(to right, black calc(100% - 28px), transparent)",
+        },
+      }}
+    >
+      {CHIPS.map((chip) => {
+        const active = isActive(chip.type, chip.value);
+        return (
+          <Button
+            key={chip.label}
+            variant="plain"
+            size="sm"
+            borderRadius="full"
+            fontWeight="500"
+            flexShrink={0}
+            scrollSnapAlign="start"
+            border="1px solid"
+            borderColor={active ? "band.fg" : "band.muted"}
+            bg={active ? "band.fg" : "transparent"}
+            color={active ? "brand.900" : "band.fg"}
+            _hover={{ bg: active ? "brand.100" : "band.line" }}
+            _focusVisible={{ outline: "2px solid", outlineColor: "band.fg", outlineOffset: "1px" }}
+            aria-pressed={active}
+            onClick={() => toggleChip(chip.type, chip.value)}
+          >
+            {chip.label}
+          </Button>
+        );
+      })}
+    </Flex>
   );
 }
