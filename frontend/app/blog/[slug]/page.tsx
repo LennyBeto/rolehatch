@@ -99,7 +99,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         <HStack mt={6} mb={3} gap={3}>
           <Badge colorPalette="brand" variant="subtle">{post.category}</Badge>
-          <Text fontSize="sm" color="fg.muted">
+          <Text fontSize="sm" color="muted">
             <time dateTime={post.publishedAt}>
               {new Date(post.publishedAt).toLocaleDateString("en-US", {
                 year: "numeric",
