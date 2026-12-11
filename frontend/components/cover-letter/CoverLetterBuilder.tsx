@@ -35,7 +35,7 @@ function todayString() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Box>
-      <Text fontSize="xs" fontWeight="600" color="gray.600" mb={1}>{label}</Text>
+      <Text fontSize="xs" fontWeight="600" color="muted" mb={1}>{label}</Text>
       {children}
     </Box>
   );
@@ -143,7 +143,7 @@ export default function CoverLetterBuilder() {
         <Flex justify="space-between" align="center" mb={6} wrap="wrap" gap={3}>
           <Box>
             <Heading size="lg" color="text">Build Your Cover Letter</Heading>
-            <Text color="gray.600" fontSize="sm">Your draft saves automatically in this browser.</Text>
+            <Text color="muted" fontSize="sm">Your draft saves automatically in this browser.</Text>
           </Box>
           <Wrap gap={2}>
             <Button asChild variant="outline" colorPalette="brand" size="sm">
@@ -160,8 +160,8 @@ export default function CoverLetterBuilder() {
         <Flex direction={{ base: "column", lg: "row" }} gap={6} align="flex-start">
           {/* FORM */}
           <Stack gap={5} w={{ base: "100%", lg: "420px" }} flexShrink={0}>
-            <Box bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={4}>
-              <Text fontSize="xs" fontWeight="600" color="gray.600" mb={2}>Template</Text>
+            <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
+              <Text fontSize="xs" fontWeight="600" color="muted" mb={2}>Template</Text>
               <Wrap gap={2}>
                 {COVER_LETTER_TEMPLATES.map((t) => (
                   <Button
@@ -177,7 +177,7 @@ export default function CoverLetterBuilder() {
               </Wrap>
             </Box>
 
-            <Stack gap={3} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={4}>
+            <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
               <Heading size="sm">Your details</Heading>
               <Field label="Full name"><Input value={data.fullName} onChange={set("fullName")} /></Field>
               <Field label="Job title"><Input value={data.jobTitle} onChange={set("jobTitle")} /></Field>
@@ -187,7 +187,7 @@ export default function CoverLetterBuilder() {
               <Field label="Date"><Input value={data.date} onChange={set("date")} /></Field>
             </Stack>
 
-            <Stack gap={3} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={4}>
+            <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
               <Heading size="sm">Recipient</Heading>
               <Field label="Hiring manager name"><Input value={data.recipientName} onChange={set("recipientName")} /></Field>
               <Field label="Their title"><Input value={data.recipientTitle} onChange={set("recipientTitle")} /></Field>
@@ -197,7 +197,7 @@ export default function CoverLetterBuilder() {
               </Field>
             </Stack>
 
-            <Stack gap={3} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={4}>
+            <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
               <Heading size="sm">Letter</Heading>
               <Field label="Salutation"><Input value={data.salutation} onChange={set("salutation")} /></Field>
               <Field label="Body — blank line = new paragraph, start a line with “- ” for a bullet">
@@ -214,7 +214,7 @@ export default function CoverLetterBuilder() {
           {/* PREVIEW */}
           <Box flex="1" minW={0} w="100%">
             {remaining !== null && (
-              <Text fontSize="xs" color="gray.500" mb={2}>
+              <Text fontSize="xs" color="muted" mb={2}>
                 {remaining} cover letter download{remaining === 1 ? "" : "s"} left
               </Text>
             )}
@@ -240,11 +240,11 @@ export default function CoverLetterBuilder() {
               </Button>
             </Wrap>
 
-            <Box overflowX="auto" border="1px solid #E5E3DD" borderRadius="md" boxShadow="0 4px 20px rgba(0,0,0,0.06)">
+            <Box overflowX="auto" border="1px solid {colors.line}" borderRadius="md" boxShadow="0 4px 20px rgba(0,0,0,0.06)">
               <CoverLetterPreview id="cover-letter-paper" data={data} templateId={templateId} />
             </Box>
 
-            <Text fontSize="xs" color="gray.500" mt={3}>
+            <Text fontSize="xs" color="muted" mt={3}>
               Tip: in the print dialog choose “Save as PDF” and turn off “Headers and footers”.
               The PDF keeps real, selectable text, which is what ATS parsers read.
             </Text>
