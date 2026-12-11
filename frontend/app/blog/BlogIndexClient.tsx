@@ -14,7 +14,7 @@ export default function BlogIndexClient() {
     <Box bg="background" minH="100vh">
       <Box maxW="1000px" mx="auto" px={4} py={12}>
         <Heading size="lg" color="text" mb={2}>PerchRole Blog</Heading>
-        <Text color="fg.muted" mb={10}>Notes on job search, hiring, and how PerchRole works.</Text>
+        <Text color="muted" mb={10}>Notes on job search, hiring, and how PerchRole works.</Text>
 
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={6}>
           {posts.map((post) => (
@@ -23,7 +23,7 @@ export default function BlogIndexClient() {
               asChild
               display="block"
               h="100%"
-              borderRadius="lg"
+              borderRadius="card"
               _hover={{ textDecoration: "none" }}
               _focusVisible={{ outline: "2px solid", outlineColor: "brand.fg", outlineOffset: "3px" }}
             >
@@ -34,7 +34,7 @@ export default function BlogIndexClient() {
                   h="100%"
                   display="flex"
                   flexDirection="column"
-                  borderRadius="lg"
+                  borderRadius="card"
                   borderWidth="1px"
                   transition="box-shadow 0.15s ease, transform 0.15s ease"
                   _hover={{ boxShadow: "md", transform: "translateY(-2px)" }}
@@ -50,9 +50,9 @@ export default function BlogIndexClient() {
                   </Box>
                   <HStack justify="space-between" mb={3}>
                     <Badge colorPalette="brand" variant="subtle">{post.category}</Badge>
-                    <Text fontSize="xs" color="fg.muted">{readingTime(post.content)}</Text>
+                    <Text fontSize="xs" color="muted">{readingTime(post.content)}</Text>
                   </HStack>
-                  <Text fontSize="xs" color="fg.muted" mb={2}>
+                  <Text fontSize="xs" color="muted" mb={2}>
                     {new Date(post.publishedAt).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "long",
@@ -60,7 +60,7 @@ export default function BlogIndexClient() {
                     })}
                   </Text>
                   <Heading size="md" color="text" mb={2}>{post.title}</Heading>
-                  <Text color="fg.muted" fontSize="sm" flex={1}>{post.excerpt}</Text>
+                  <Text color="muted" fontSize="sm" flex={1}>{post.excerpt}</Text>
                   <Text color="brand.fg" fontSize="sm" fontWeight="600" mt={4}>Read more →</Text>
                 </Box>
               </NextLink>
