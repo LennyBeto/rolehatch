@@ -16,7 +16,7 @@ const fieldStyle = {
   px: 4,
   transition: "border-color 0.15s ease, box-shadow 0.15s ease",
   _motionReduce: { transition: "none" },
-  _placeholder: { color: "gray.500" },
+  _placeholder: { color: "muted" },
   _hover: { borderColor: "brand.400" },
   _focusVisible: {
     outline: "none",
@@ -66,7 +66,7 @@ export default function ContactPage() {
   return (
     <Box maxW="600px" mx="auto" px={4} py={{ base: 8, md: 12 }}>
       <Heading size="lg" color="text" mb={1}>Contact Support</Heading>
-      <Text color="gray.600" mb={6}>
+      <Text color="muted" mb={6}>
         Questions, feedback, or issues with a listing — we read every message.
       </Text>
 
