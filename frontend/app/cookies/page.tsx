@@ -101,7 +101,7 @@ export default function CookiePolicyPage() {
   return (
     <Box maxW="800px" mx="auto" px={4} py={12}>
       <Heading size="lg" color="text" mb={2}>Cookie Policy</Heading>
-      <Text color="fg.muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
+      <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
 
       <Stack gap={6} color="text">
         {BEFORE_TABLE.map((s) => <SectionBlock key={s.title} s={s} />)}
