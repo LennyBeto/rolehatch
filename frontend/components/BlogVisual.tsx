@@ -116,7 +116,7 @@ export default function BlogVisual({ flow, variant = "cover", focus, alt, src }:
                       <Text
                         display={{ base: "none", md: "block" }}
                         fontSize="xs"
-                        color="fg.muted"
+                        color="muted"
                         textAlign="center"
                         lineHeight="short"
                       >
@@ -145,7 +145,7 @@ export function BlogFigure({
         focus={focus}
         alt={`Flow diagram with the step “${flow[focus].label}” highlighted. ${caption}`}
       />
-      <Text as="figcaption" mt={2} fontSize="sm" color="fg.muted" textAlign="center">
+      <Text as="figcaption" mt={2} fontSize="sm" color="muted" textAlign="center">
         {caption}
       </Text>
     </Box>
