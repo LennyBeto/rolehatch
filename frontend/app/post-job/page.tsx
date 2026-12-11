@@ -39,7 +39,7 @@ const fieldStyle = {
   px: 4,
   transition: "border-color 0.15s ease, box-shadow 0.15s ease",
   _motionReduce: { transition: "none" },
-  _placeholder: { color: "gray.500" },
+  _placeholder: { color: "muted" },
   _hover: { borderColor: "brand.400" },
   _focusVisible: {
     outline: "none",
@@ -121,7 +121,7 @@ export default function PostJobPage() {
   return (
     <Box maxW="600px" mx="auto" py={{ base: 8, md: 12 }} px={4}>
       <Heading size="lg" color="text" mb={1}>Post a Job</Heading>
-      <Text color="gray.600" mb={6}>
+      <Text color="muted" mb={6}>
         Free to post. Sign in with your company email — your listing is tied to its domain,
         so personal addresses (Gmail, Outlook, Yahoo, etc.) can't post.
       </Text>
