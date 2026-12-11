@@ -11,7 +11,7 @@ export default function PlanSupportNote({ replyDays, contactEmail }: Props) {
   const dayWord = replyDays === 1 ? "business day" : "business days";
 
   return (
-    <Text fontSize="sm" color="fg.muted">
+    <Text fontSize="sm" color="muted">
       {contactEmail ? (
         <>
           Dedicated account contact:{" "}
