@@ -35,7 +35,7 @@ function CellValue({ value }: { value: ComparisonCell }) {
     );
   }
   if (value === false) {
-    return <Text as="span" color="fg.muted" opacity={0.6} role="img" aria-label="Not included">—</Text>;
+    return <Text as="span" color="muted" opacity={0.6} role="img" aria-label="Not included">—</Text>;
   }
   return (
     <Text as="span" fontSize="sm" color="text" css={{ fontVariantNumeric: "tabular-nums" }}>
@@ -54,7 +54,7 @@ export default function PlanComparison() {
         overflowX="auto"
         border="1px solid"
         borderColor="line"
-        borderRadius="lg"
+        borderRadius="card"
         bg="surface"
         role="region"
         aria-label="Plan comparison, scrollable"
@@ -73,7 +73,7 @@ export default function PlanComparison() {
                 borderColor="line"
                 verticalAlign="bottom"
               >
-                <Text as="span" fontSize="xs" fontWeight="500" color="fg.muted">What&apos;s included</Text>
+                <Text as="span" fontSize="xs" fontWeight="500" color="muted">What&apos;s included</Text>
               </Table.ColumnHeader>
               {COLUMNS.map((col) => (
                 <Table.ColumnHeader
@@ -94,7 +94,7 @@ export default function PlanComparison() {
                   >
                     {col.price}
                   </Text>
-                  <Text fontSize="xs" fontWeight="400" color="fg.muted">{col.note}</Text>
+                  <Text fontSize="xs" fontWeight="400" color="muted">{col.note}</Text>
                 </Table.ColumnHeader>
               ))}
             </Table.Row>
@@ -114,7 +114,7 @@ export default function PlanComparison() {
                     pb={1.5}
                     fontSize="xs"
                     fontWeight="600"
-                    color="fg.muted"
+                    color="muted"
                     borderColor="transparent"
                   >
                     {section.title}
@@ -169,7 +169,7 @@ export default function PlanComparison() {
         </Table.Root>
       </Box>
 
-      <Text fontSize="xs" lineHeight="1.6" color="fg.muted" mt={3}>
+      <Text fontSize="xs" lineHeight="1.6" color="muted" mt={3}>
         Reply times are targets on business days, not guarantees. Refreshes apply to listings posted
         directly on PerchRole. Enterprise featured listings and refreshes are fair-use capped; contact
         us if you need more.
