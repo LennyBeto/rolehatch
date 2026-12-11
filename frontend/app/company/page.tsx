@@ -42,7 +42,7 @@ export default function CompanyPage() {
     <Box bg="background" minH="100vh">
       <Box maxW="800px" mx="auto" px={4} py={12}>
         <Heading size="lg" color="text" mb={3}>About PerchRole</Heading>
-        <Text color="gray.600" fontSize="lg" mb={10}>
+        <Text color="muted" fontSize="lg" mb={10}>
           A job search platform built on one idea: listings should come straight from the source.
         </Text>
 
@@ -52,7 +52,7 @@ export default function CompanyPage() {
               key={section.title}
               bg="surface"
               p={5}
-              borderRadius="lg"
+              borderRadius="card"
               border="1px solid"
               borderColor="line"
               transition="box-shadow 0.15s ease"
@@ -70,7 +70,7 @@ export default function CompanyPage() {
                 </Center>
                 <Box>
                   <Heading size="sm" color="text" mb={1}>{section.title}</Heading>
-                  <Text fontSize="sm" color="gray.600" lineHeight="1.7">{section.body}</Text>
+                  <Text fontSize="sm" color="muted" lineHeight="1.7">{section.body}</Text>
                 </Box>
               </Stack>
             </Box>
@@ -89,7 +89,7 @@ export default function CompanyPage() {
                 bg="surface"
                 border="1px solid"
                 borderColor="line"
-                borderRadius="lg"
+                borderRadius="card"
                 py={8}
               >
                 <Shimmer h="40px" w="96px" maxW="70%" />
@@ -103,23 +103,23 @@ export default function CompanyPage() {
               bg="surface"
               border="1px solid"
               borderColor="line"
-              borderRadius="lg"
+              borderRadius="card"
               py={8}
               textAlign="center"
             >
               <Heading size="2xl" color="brand.500">{stats.total_jobs}+</Heading>
-              <Text fontSize="sm" color="gray.600" mt={1}>Live roles</Text>
+              <Text fontSize="sm" color="muted" mt={1}>Live roles</Text>
             </Box>
             <Box
               bg="surface"
               border="1px solid"
               borderColor="line"
-              borderRadius="lg"
+              borderRadius="card"
               py={8}
               textAlign="center"
             >
               <Heading size="2xl" color="brand.500">{stats.total_companies}</Heading>
-              <Text fontSize="sm" color="gray.600" mt={1}>Companies</Text>
+              <Text fontSize="sm" color="muted" mt={1}>Companies</Text>
             </Box>
           </SimpleGrid>
         ) : null}
