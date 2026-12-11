@@ -57,7 +57,7 @@ export default function FaqClient() {
   return (
     <Box maxW="800px" mx="auto" px={4} py={12}>
       <Heading size="lg" color="text" mb={2}>Frequently Asked Questions</Heading>
-      <Text color="gray.600" mb={8}>
+      <Text color="muted" mb={8}>
         Quick answers about searching, applying, and posting on PerchRole.
       </Text>
 
@@ -70,7 +70,7 @@ export default function FaqClient() {
             </Accordion.ItemTrigger>
             <Accordion.ItemContent>
               <Accordion.ItemBody>
-                <Text fontSize="sm" color="gray.600">{item.a}</Text>
+                <Text fontSize="sm" color="muted">{item.a}</Text>
               </Accordion.ItemBody>
             </Accordion.ItemContent>
           </Accordion.Item>
@@ -78,7 +78,7 @@ export default function FaqClient() {
       </Accordion.Root>
 
       <Stack mt={10}>
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="muted">
           Still stuck? Use the Contact Support link in the footer and we'll help.
         </Text>
       </Stack>
