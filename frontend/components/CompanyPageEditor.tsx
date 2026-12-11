@@ -51,7 +51,7 @@ export default function CompanyPageEditor({ page, onSaved }: { page: Page; onSav
   };
 
   return (
-    <Box borderTop="1px solid" borderColor="border" pt={4} mt={5}>
+    <Box borderTop="1px solid" borderColor="line" pt={4} mt={5}>
       <Flex justify="space-between" align="center" gap={2} wrap="wrap" mb={3}>
         <Heading size="sm" color="text">Your company page</Heading>
         <ChakraLink as={NextLink} href={`/companies/${page.domain ?? page.slug}`} color="brand.fg" fontSize="sm">
@@ -69,7 +69,7 @@ export default function CompanyPageEditor({ page, onSaved }: { page: Page; onSav
                   onClick={() => fileRef.current?.click()}>
             {page.logo_url ? "Replace logo" : "Upload logo"}
           </Button>
-          <Text fontSize="xs" color="gray.500">PNG, JPG or WebP, up to 512 KB</Text>
+          <Text fontSize="xs" color="muted">PNG, JPG or WebP, up to 512 KB</Text>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden
                  onChange={(e) => handleLogo(e.target.files?.[0])} />
         </Flex>
