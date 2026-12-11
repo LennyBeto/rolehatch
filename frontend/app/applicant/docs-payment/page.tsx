@@ -54,13 +54,13 @@ function DocsPaymentInner() {
       {state === "checking" && (
         <Center flexDirection="column" gap={3}>
           <Spinner color="brand.500" />
-          <Text color="gray.600">Confirming your payment…</Text>
+          <Text color="muted">Confirming your payment…</Text>
         </Center>
       )}
       {state === "done" && (
         <>
           <Heading size="md" mb={2}>Payment confirmed</Heading>
-          <Text color="gray.600" mb={6}>
+          <Text color="muted" mb={6}>
             5 CV and 5 cover letter downloads were added. You can close this tab and go back to your builder,
             or open your dashboard.
           </Text>
@@ -70,7 +70,7 @@ function DocsPaymentInner() {
       {state === "pending" && (
         <>
           <Heading size="md" mb={2}>Still confirming</Heading>
-          <Text color="gray.600" mb={6}>
+          <Text color="muted" mb={6}>
             We haven't received the payment confirmation yet. Your downloads are added automatically once it
             arrives. You can close this tab.
           </Text>
@@ -82,7 +82,7 @@ function DocsPaymentInner() {
       {state === "failed" && (
         <>
           <Heading size="md" mb={2}>Payment not completed</Heading>
-          <Text color="gray.600" mb={6}>No charge was applied to your downloads. You can try again from the builder.</Text>
+          <Text color="muted" mb={6}>No charge was applied to your downloads. You can try again from the builder.</Text>
           <Button variant="outline" colorPalette="brand" onClick={() => router.push("/applicant/dashboard")}>
             Go to dashboard
           </Button>
