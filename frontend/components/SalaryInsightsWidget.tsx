@@ -45,7 +45,7 @@ export default function SalaryInsightsWidget({
       <Text fontSize="sm" fontWeight="600" color="text" whiteSpace="nowrap">
         ${data.salary_min}k – ${data.salary_max}k
         {data.low_confidence && (
-          <Text as="span" fontSize="xs" color="gray.500" fontWeight="400" ml={1}>
+          <Text as="span" fontSize="xs" color="muted" fontWeight="400" ml={1}>
             (est.)
           </Text>
         )}
@@ -57,9 +57,9 @@ export default function SalaryInsightsWidget({
   if (!data || data.sample_size === 0) return null;
 
   return (
-    <Box bg="background" p={3} borderRadius="md" border="1px solid #E5E3DD" mt={3}>
+    <Box bg="background" p={3} borderRadius="md" border="1px solid {colors.line}" mt={3}>
       <HStack justify="space-between" mb={1}>
-        <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="600">
+        <Text fontSize="xs" color="muted" fontWeight="600">
           Salary Insights
         </Text>
         {data.low_confidence && (
@@ -70,11 +70,11 @@ export default function SalaryInsightsWidget({
       </HStack>
       <Text fontSize="sm" color="text" fontWeight="600">
         ${data.salary_min}k – ${data.salary_max}k
-        <Text as="span" color="gray.500" fontWeight="400" ml={2}>
+        <Text as="span" color="muted" fontWeight="400" ml={2}>
           (median ${data.salary_median}k)
         </Text>
       </Text>
-      <Text fontSize="xs" color="gray.500" mt={1}>
+      <Text fontSize="xs" color="muted" mt={1}>
         Based on {data.sample_size} listing{data.sample_size === 1 ? "" : "s"}
       </Text>
     </Box>
