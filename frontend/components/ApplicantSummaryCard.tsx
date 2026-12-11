@@ -144,11 +144,11 @@ export default function ApplicantSummaryCard({
   if (hidden) return null; // NEW (collapse): all hooks have already run above
 
   return (
-    <Box bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={5} mb={6}>
+    <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={5} mb={6}>
       <Heading size="md" mb={4}>Profile Summary</Heading>
 
       {!loaded ? (
-        <Text fontSize="sm" color="gray.500">Loading…</Text>
+        <Text fontSize="sm" color="muted">Loading…</Text>
       ) : showEditor ? (
         <>
           <Textarea
@@ -160,7 +160,7 @@ export default function ApplicantSummaryCard({
             }}
             rows={4}
           />
-          <Text fontSize="xs" mt={1} mb={3} color={outOfRange ? "red.500" : "gray.500"}>
+          <Text fontSize="xs" mt={1} mb={3} color={outOfRange ? "red.500" : "muted"}>
             {words} words (target {SUMMARY_MIN_WORDS}-{SUMMARY_MAX_WORDS})
           </Text>
 
@@ -202,7 +202,7 @@ export default function ApplicantSummaryCard({
               </HStack>
             </Box>
           </Flex>
-          <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="600" mb={1}>
+          <Text fontSize="xs" color="muted" fontWeight="600" mb={1}>
             Professional Summary
           </Text>
           <Text fontSize="sm">{detail?.summary}</Text>
