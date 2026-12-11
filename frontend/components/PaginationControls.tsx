@@ -40,7 +40,7 @@ export default function PaginationControls({ currentPage, totalPages, onPageChan
       {windowStart > 1 && (
         <>
           <Button size="sm" variant="ghost" onClick={() => onPageChange(1)}>1</Button>
-          {windowStart > 2 && <Text px={1} color="gray.400">…</Text>}
+          {windowStart > 2 && <Text px={1} color="muted">…</Text>}
         </>
       )}
 
@@ -58,7 +58,7 @@ export default function PaginationControls({ currentPage, totalPages, onPageChan
 
       {windowEnd < totalPages && (
         <>
-          {windowEnd < totalPages - 1 && <Text px={1} color="gray.400">…</Text>}
+          {windowEnd < totalPages - 1 && <Text px={1} color="muted">…</Text>}
           <Button size="sm" variant="ghost" onClick={() => onPageChange(totalPages)}>
             {totalPages}
           </Button>
