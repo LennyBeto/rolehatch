@@ -309,14 +309,14 @@ export default function EmployerDashboard() {
   return (
     <Box maxW="900px" mx="auto" mt={12} px={4} pb={16}>
       <Heading size="lg" mb={1}>Employer Dashboard</Heading>
-      <Text color="fg.muted" mb={8}>Listings matching your verified email domain.</Text>
+      <Text color="muted" mb={8}>Listings matching your verified email domain.</Text>
 
       {confirmingPlan && (
         <HStack
           bg="surface"
           border="1px solid"
           borderColor="line"
-          borderRadius="lg"
+          borderRadius="card"
           p={5}
           mb={8}
           gap={3}
@@ -328,7 +328,7 @@ export default function EmployerDashboard() {
       )}
 
       {!confirmingPlan && hasPlan && plan && (
-        <Box bg="surface" border="1px solid" borderColor="line" borderRadius="lg" p={5} mb={8}>
+        <Box bg="surface" border="1px solid" borderColor="line" borderRadius="card" p={5} mb={8}>
           <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
             <Box>
               <HStack gap={2} wrap="wrap">
@@ -337,11 +337,11 @@ export default function EmployerDashboard() {
                   {plan.status === "active" ? "Active" : "Cancelled"}
                 </Badge>
               </HStack>
-              <Text fontSize="sm" color="fg.muted" mt={1}>
+              <Text fontSize="sm" color="muted" mt={1}>
                 Featured listings left: {remainingLabel(plan.featured_remaining)} · Refreshes left:{" "}
                 {remainingLabel(plan.refresh_remaining)}
               </Text>
-              <Text fontSize="xs" color="fg.muted" mt={1}>
+              <Text fontSize="xs" color="muted" mt={1}>
                 {plan.status === "active" ? "Renews" : "Access ends"} {formatDate(plan.current_period_end)}
               </Text>
               {/* NEW: priority support / dedicated contact line */}
@@ -380,11 +380,11 @@ export default function EmployerDashboard() {
       )}
 
       {!confirmingPlan && plan && !hasPlan && PLANS_LIVE && (
-        <Box bg="surface" border="1px solid" borderColor="line" borderRadius="lg" p={5} mb={8}>
+        <Box bg="surface" border="1px solid" borderColor="line" borderRadius="card" p={5} mb={8}>
           <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
             <Box>
               <Text fontWeight="600" color="text">You're on pay-as-you-go</Text>
-              <Text fontSize="sm" color="fg.muted">
+              <Text fontSize="sm" color="muted">
                 Hiring regularly? Monthly plans include featured listings and refreshes.
               </Text>
             </Box>
@@ -418,7 +418,7 @@ export default function EmployerDashboard() {
                     <Box>
                       <Text fontWeight="600">{job.title}</Text>
                       {!job.can_manage && (
-                        <Text fontSize="xs" color="fg.muted" mt={1}>
+                        <Text fontSize="xs" color="muted" mt={1}>
                           Synced from {job.source} — edit it on your careers page.
                         </Text>
                       )}
@@ -490,7 +490,7 @@ export default function EmployerDashboard() {
 
               {jobs.length === 0 && !loadError && (
                 <Box p={6} textAlign="center" bg="surface" border="1px dashed" borderColor="line" borderRadius="md">
-                  <Text color="fg.muted" mb={3}>No listings found for your domain yet.</Text>
+                  <Text color="muted" mb={3}>No listings found for your domain yet.</Text>
                   <Button asChild size="sm" colorPalette="brand">
                     <Link href="/post-job">Post your first job</Link>
                   </Button>
@@ -499,7 +499,7 @@ export default function EmployerDashboard() {
 
               {loadError && (
                 <Box p={6} textAlign="center" bg="surface" border="1px dashed" borderColor="line" borderRadius="md">
-                  <Text color="fg.muted" mb={3}>We couldn't load your listings.</Text>
+                  <Text color="muted" mb={3}>We couldn't load your listings.</Text>
                   <Button size="sm" variant="outline" colorPalette="brand" onClick={loadJobs}>
                     Try again
                   </Button>
@@ -509,11 +509,11 @@ export default function EmployerDashboard() {
           )}
         </Box>
 
-        <Box bg="surface" borderRadius="lg" border="1px solid" borderColor="line" p={6}>
-          <Text fontSize="sm" color="fg.muted" mb={1}>Featured Listing</Text>
+        <Box bg="surface" borderRadius="card" border="1px solid" borderColor="line" p={6}>
+          <Text fontSize="sm" color="muted" mb={1}>Featured Listing</Text>
           <Heading size="xl" color="brand.fg" mb={1}>{FEATURE_PRICE_DISPLAY}</Heading>
-          <Text fontSize="sm" color="fg.muted" mb={1}>per posting, {FEATURE_DAYS} days</Text>
-          <Text fontSize="xs" color="fg.muted" mb={4}>
+          <Text fontSize="sm" color="muted" mb={1}>per posting, {FEATURE_DAYS} days</Text>
+          <Text fontSize="xs" color="muted" mb={4}>
             Priced in USD. Converted to your local currency at checkout.
           </Text>
 
@@ -527,7 +527,7 @@ export default function EmployerDashboard() {
           </Stack>
 
           {!jobsLoading && (
-            <Text fontSize="xs" color="fg.muted" mb={4}>
+            <Text fontSize="xs" color="muted" mb={4}>
               {featuredCount > 0
                 ? `${featuredCount} of your ${jobs.length} listing${jobs.length === 1 ? "" : "s"} currently featured.`
                 : "None of your listings are featured yet."}
