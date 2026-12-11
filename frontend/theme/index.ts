@@ -56,6 +56,9 @@ const config = defineConfig({
         muted: { value: { base: "#55635B", _dark: "#A3B0A8" } },
         // Hairline border color: warm gray in light, soft white hairline in dark
         line: { value: { base: "#E5E3DD", _dark: "rgba(255, 255, 255, 0.09)" } },
+        // Chakra's own components (Input, Select, Table, Dialog...) read colors.border.
+        // Pointing it at the same hairline replaces the old global dark-mode border override.
+        border: { DEFAULT: { value: { base: "#E5E3DD", _dark: "rgba(255, 255, 255, 0.09)" } } },
         // Loading placeholders: base fill + the lighter band that sweeps across it
         skeleton: {
           base: { value: { base: "{colors.brand.50}", _dark: "rgba(156, 197, 174, 0.10)" } },
