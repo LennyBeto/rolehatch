@@ -27,40 +27,68 @@ const LEGAL_LINKS = [
   { label: "Contact Support", href: "/contact" },
 ];
 
+function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+  return (
+    <Stack as="nav" aria-label={title} gap={0.5}>
+      <Heading as="h2" size="sm" fontWeight="600" color="band.fg" mb={2}>
+        {title}
+      </Heading>
+      {links.map((link) => (
+        <ChakraLink
+          key={link.href}
+          as={NextLink}
+          href={link.href}
+          fontSize="sm"
+          color="band.muted"
+          display="flex"
+          alignItems="center"
+          minH={{ base: "44px", md: "32px" }}
+          textDecoration="none"
+          _hover={{ color: "band.fg", textDecoration: "underline" }}
+          // The default green ring would vanish on the green band, so use cream
+          _focusVisible={{
+            outline: "2px solid",
+            outlineColor: "band.fg",
+            outlineOffset: "2px",
+            borderRadius: "sm",
+          }}
+        >
+          {link.label}
+        </ChakraLink>
+      ))}
+    </Stack>
+  );
+}
+
 export default function Footer() {
   return (
-    <Box as="footer" bg="surface" borderTop="1px solid #E5E3DD" mt={12} py={10} px={4}>
-      <SimpleGrid columns={{ base: 1, md: 3 }} gap={8} maxW="1200px" mx="auto">
-        <Stack gap={2}>
-          <Heading size="sm" color="text">Popular Searches</Heading>
-          {POPULAR_SEARCHES.map((link) => (
-            <ChakraLink key={link.href} as={NextLink} href={link.href} fontSize="sm" color="gray.600">
-              {link.label}
-            </ChakraLink>
-          ))}
-        </Stack>
-
-        <Stack gap={2}>
-          <Heading size="sm" color="text">Company</Heading>
-          {COMPANY_LINKS.map((link) => (
-            <ChakraLink key={link.href} as={NextLink} href={link.href} fontSize="sm" color="gray.600">
-              {link.label}
-            </ChakraLink>
-          ))}
-        </Stack>
-
-        <Stack gap={2}>
-          <Heading size="sm" color="text">Legal</Heading>
-          {LEGAL_LINKS.map((link) => (
-            <ChakraLink key={link.href} as={NextLink} href={link.href} fontSize="sm" color="gray.600">
-              {link.label}
-            </ChakraLink>
-          ))}
-        </Stack>
+    <Box
+      as="footer"
+      bg="band.bg"
+      color="band.fg"
+      mt={12}
+      pt={10}
+      pb="calc(2.5rem + env(safe-area-inset-bottom))"
+      px={4}
+    >
+      <SimpleGrid columns={{ base: 1, md: 3 }} gap={{ base: 6, md: 8 }} maxW="1200px" mx="auto">
+        <FooterColumn title="Popular Searches" links={POPULAR_SEARCHES} />
+        <FooterColumn title="Company" links={COMPANY_LINKS} />
+        <FooterColumn title="Legal" links={LEGAL_LINKS} />
       </SimpleGrid>
 
-      <HStack justify="center" mt={8} pt={6} borderTop="1px solid #E5E3DD" maxW="1200px" mx="auto">
-        <Text fontSize="xs" color="gray.500">© {new Date().getFullYear()} PerchRole. All rights reserved.</Text>
+      <HStack
+        justify={{ base: "flex-start", md: "center" }}
+        mt={8}
+        pt={6}
+        borderTop="1px solid"
+        borderColor="band.line"
+        maxW="1200px"
+        mx="auto"
+      >
+        <Text fontSize="xs" color="band.muted">
+          © {new Date().getFullYear()} PerchRole. All rights reserved.
+        </Text>
       </HStack>
     </Box>
   );
