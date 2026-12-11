@@ -196,7 +196,7 @@ export default function ApplicantProfileCard({
   // NEW: collapsed view — one avatar, the full name and the expertise
   if (!editing) {
     return (
-      <Box bg="surface" p={6} borderRadius="lg" border="1px solid #E5E3DD" mb={8}>
+      <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}" mb={8}>
         <Heading size="md" mb={4}>My Profile</Heading>
 
         <HStack gap={5} align="center" flexWrap="wrap">
@@ -214,13 +214,13 @@ export default function ApplicantProfileCard({
             ) : selectedAvatar ? (
               selectedAvatar.Svg
             ) : (
-              <Center h="100%" color="gray.400" fontSize="xs">No avatar</Center>
+              <Center h="100%" color="muted" fontSize="xs">No avatar</Center>
             )}
           </Box>
 
           <Box flex="1" minW="200px">
             <Text fontWeight="700" fontSize="lg">{fullName}</Text>
-            <Text color="gray.600">{expertiseLabel(expertise[0])}</Text>
+            <Text color="muted">{expertiseLabel(expertise[0])}</Text>
           </Box>
 
           <Button size="sm" variant="outline" colorPalette="brand" onClick={() => setEditing(true)}>
@@ -233,9 +233,9 @@ export default function ApplicantProfileCard({
           <Text
             mt={5}
             pt={4}
-            borderTop="1px solid #E5E3DD"
+            borderTop="1px solid {colors.line}"
             fontSize="sm"
-            color="gray.600"
+            color="muted"
             whiteSpace="pre-wrap"
             lineHeight="1.7"
           >
@@ -247,7 +247,7 @@ export default function ApplicantProfileCard({
   }
 
   return (
-    <Box bg="surface" p={6} borderRadius="lg" border="1px solid #E5E3DD" mb={8}>
+    <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}" mb={8}>
       <Heading size="md" mb={4}>My Profile</Heading>
 
       <HStack align="flex-start" gap={6} mb={5} flexWrap="wrap">
@@ -267,7 +267,7 @@ export default function ApplicantProfileCard({
             ) : selectedAvatar ? (
               selectedAvatar.Svg
             ) : (
-              <Center h="100%" color="gray.400" fontSize="xs">No avatar</Center>
+              <Center h="100%" color="muted" fontSize="xs">No avatar</Center>
             )}
           </Box>
 
@@ -353,7 +353,7 @@ export default function ApplicantProfileCard({
                   Please enter your expertise to continue.
                 </Text>
               ) : (
-                <Text fontSize="xs" color="gray.500" mt={1}>
+                <Text fontSize="xs" color="muted" mt={1}>
                   {customExpertise.length}/{OTHER_MAX_LENGTH}
                 </Text>
               )}
