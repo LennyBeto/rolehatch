@@ -181,7 +181,7 @@ export default function ApplicantDashboard() {
   return (
     <Box maxW="800px" mx="auto" mt={12} px={4} pb={16}>
       <Heading size="lg" mb={1}>My Dashboard</Heading>
-      <Text color="gray.600" mb={6}>Track the roles you've saved, applied to, or hidden.</Text>
+      <Text color="muted" mb={6}>Track the roles you've saved, applied to, or hidden.</Text>
 
       {!profileLoading && (
         <>
@@ -257,15 +257,15 @@ export default function ApplicantDashboard() {
       {fetching ? (
         <Center py={16}><Spinner color="brand.500" /></Center>
       ) : visibleEntries.length === 0 ? (
-        <Text color="gray.500">Nothing here yet.</Text>
+        <Text color="muted">Nothing here yet.</Text>
       ) : (
         <Stack gap={3}>
           {visibleEntries.map((entry) => (
-            <Box key={entry.id} p={4} bg="surface" border="1px solid #E5E3DD" borderRadius="md">
+            <Box key={entry.id} p={4} bg="surface" border="1px solid {colors.line}" borderRadius="md">
               <HStack justify="space-between" align="flex-start">
                 <Box>
                   <Text fontWeight="600">{entry.job?.title ?? "Job no longer available"}</Text>
-                  <Text fontSize="sm" color="gray.600">
+                  <Text fontSize="sm" color="muted">
                     {entry.job?.company_name ?? "Unknown company"}
                     {entry.job?.location ? ` · ${entry.job.location}` : ""}
                   </Text>
@@ -276,7 +276,7 @@ export default function ApplicantDashboard() {
                   )}
                   {/* NEW: countdown until the hidden job is auto-deleted */}
                   {activeTab === "hidden" && hiddenRemovalNote(entry.hidden_at) && (
-                    <Text fontSize="xs" color="gray.500" mt={1}>{hiddenRemovalNote(entry.hidden_at)}</Text>
+                    <Text fontSize="xs" color="muted" mt={1}>{hiddenRemovalNote(entry.hidden_at)}</Text>
                   )}
                 </Box>
                 {entry.job?.source_url && (
