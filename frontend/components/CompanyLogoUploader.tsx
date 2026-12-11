@@ -57,7 +57,7 @@ export default function CompanyLogoUploader({
       >
         {logoUrl ? "Replace logo" : "Upload logo"}
       </Button>
-      <Text fontSize="xs" color="fg.muted">PNG, JPG or WebP, up to 512 KB</Text>
+      <Text fontSize="xs" color="muted">PNG, JPG or WebP, up to 512 KB</Text>
       <input
         ref={fileRef}
         type="file"
