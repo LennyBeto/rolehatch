@@ -180,10 +180,10 @@ export default function SocialProof() {
         boxSize="32px"
         align="center"
         justify="center"
-        borderRadius="md"
+        borderRadius="field"
         bg="background"
         border="1px solid"
-        borderColor="border"
+        borderColor="line"
         title={c.name}
       >
         <Text fontSize="xs" fontWeight="700" color="text">
@@ -195,8 +195,13 @@ export default function SocialProof() {
         src={src}
         alt={isPrimary ? c.name : ""}
         boxSize="32px"
+        p="3px"
+        bg="white"
+        borderRadius="field"
         objectFit="contain"
         opacity={useUpload ? 1 : 0.7}
+        // White tile keeps dark favicons visible in dark mode, where they also stay full opacity
+        _dark={{ opacity: 1 }}
         title={c.name}
         draggable={false}
         transition="opacity 0.15s ease, transform 0.15s ease"
@@ -216,8 +221,8 @@ export default function SocialProof() {
       <Box
         asChild
         display="block"
-        borderRadius="md"
-        _focusVisible={{ outline: "2px solid", outlineColor: "brand.fg", outlineOffset: "2px" }}
+        borderRadius="field"
+        _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
       >
         <NextLink
           href={`/companies/${c.domain}`}
@@ -264,13 +269,19 @@ export default function SocialProof() {
       {stats && (
         <Text
           textAlign="center"
-          color="gray.600"
-          fontSize="sm"
+          color="muted"
+          fontSize={{ base: "sm", md: "md" }}
           px={4}
           mb={visibleCompanies.length > 0 ? 4 : 0}
         >
-          <Text as="span" fontWeight="700" color="brand.500">{stats.total_jobs}+</Text> live roles across{" "}
-          <Text as="span" fontWeight="700" color="brand.500">{stats.total_companies}</Text> companies
+          <Text as="span" fontFamily="heading" fontWeight="700" color={{ base: "brand.500", _dark: "brand.300" }}>
+            {stats.total_jobs}+
+          </Text>{" "}
+          live roles across{" "}
+          <Text as="span" fontFamily="heading" fontWeight="700" color={{ base: "brand.500", _dark: "brand.300" }}>
+            {stats.total_companies}
+          </Text>{" "}
+          companies
         </Text>
       )}
       {visibleCompanies.length > 0 && (
@@ -304,7 +315,7 @@ export default function SocialProof() {
                   }
                 : {}),
             }}
-            _focusVisible={{ outline: "2px solid", outlineColor: "brand.fg", outlineOffset: "2px", borderRadius: "md" }}
+            _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px", borderRadius: "field" }}
           >
             {/* Centered when it fits; starts at the left (and is swipeable) on narrow screens. */}
             <Flex w="max-content" mx="auto" align="center" wrap="nowrap">
