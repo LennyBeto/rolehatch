@@ -293,27 +293,27 @@ export default function WalletPage() {
   return (
     <Box maxW="1200px" mx="auto" mt={12} px={4}>
       <Heading size="lg" mb={1}>Wallet</Heading>
-      <Text color="gray.600" mb={6}>
+      <Text color="muted" mb={6}>
         {BACHS_LOCKED
           ? "Add funds with M-Pesa or card/bank. Bachs is coming soon. Withdraw to M-Pesa."
           : "Add funds with M-Pesa, card/bank, or Bachs. Withdraw to M-Pesa."}
       </Text>
 
-      <Box p={5} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" mb={6}>
-        <Text fontSize="sm" color="gray.600">Available balance</Text>
+      <Box p={5} bg="surface" border="1px solid {colors.line}" borderRadius="card" mb={6}>
+        <Text fontSize="sm" color="muted">Available balance</Text>
         <Heading size="2xl" color="brand.500">{wallet ? fmt(wallet.balance, wallet.currency) : "—"}</Heading>
       </Box>
 
       <SimpleGrid columns={{ base: 1, md: 3 }} gap={6} mb={8} alignItems="stretch">
         {/* ── M-Pesa card ── */}
-        <Box p={5} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" h="100%">
+        <Box p={5} bg="surface" border="1px solid {colors.line}" borderRadius="card" h="100%">
           <Flex justify="space-between" align="center" mb={1} gap={2}>
             <Heading size="md">M-Pesa</Heading>
             <Badge colorPalette="green" variant="subtle">Deposit &amp; Withdraw</Badge>
           </Flex>
-          <Text fontSize="sm" color="gray.600" mb={4}>Pay with an STK push to your phone.</Text>
+          <Text fontSize="sm" color="muted" mb={4}>Pay with an STK push to your phone.</Text>
 
-          <Heading size="xs" textTransform="uppercase" color="gray.500" mb={2}>Deposit</Heading>
+          <Heading size="xs" color="muted" mb={2}>Deposit</Heading>
           <Stack gap={3} mb={5}>
             <Input type="tel" placeholder="M-Pesa number, e.g. 0712345678" value={phone}
               onChange={(e) => setPhone(e.target.value)} />
@@ -327,11 +327,11 @@ export default function WalletPage() {
             </HStack>
           </Stack>
 
-          <Box borderTop="1px solid #E5E3DD" pt={4}>
-            <Heading size="xs" textTransform="uppercase" color="gray.500" mb={2}>Withdraw</Heading>
+          <Box borderTop="1px solid {colors.line}" pt={4}>
+            <Heading size="xs" color="muted" mb={2}>Withdraw</Heading>
             {wallet?.phone_masked ? (
               <>
-                <Text fontSize="sm" color="gray.600" mb={3}>Sent to {wallet.phone_masked}</Text>
+                <Text fontSize="sm" color="muted" mb={3}>Sent to {wallet.phone_masked}</Text>
                 <HStack>
                   <Input flex="1" minW={0} type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step={1}
                     placeholder="Amount (KES)" value={withdrawAmt} onChange={(e) => setWithdrawAmt(e.target.value)} />
@@ -342,7 +342,7 @@ export default function WalletPage() {
                 </HStack>
               </>
             ) : (
-              <Text fontSize="sm" color="gray.600">
+              <Text fontSize="sm" color="muted">
                 Make an M-Pesa deposit first. Withdrawals go to the M-Pesa number you deposit from.
               </Text>
             )}
@@ -350,14 +350,14 @@ export default function WalletPage() {
         </Box>
 
         {/* ── Paystack card ── */}
-        <Box p={5} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" h="100%">
+        <Box p={5} bg="surface" border="1px solid {colors.line}" borderRadius="card" h="100%">
           <Flex justify="space-between" align="center" mb={1} gap={2}>
             <Heading size="md">Paystack</Heading>
             <Badge colorPalette="blue" variant="subtle">Deposit only</Badge>
           </Flex>
-          <Text fontSize="sm" color="gray.600" mb={4}>Pay by card or bank through Paystack's secure checkout.</Text>
+          <Text fontSize="sm" color="muted" mb={4}>Pay by card or bank through Paystack's secure checkout.</Text>
 
-          <Heading size="xs" textTransform="uppercase" color="gray.500" mb={2}>Deposit</Heading>
+          <Heading size="xs" color="muted" mb={2}>Deposit</Heading>
           <Stack gap={3}>
             <HStack>
               <Input flex="1" minW={0} type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step={1}
@@ -367,7 +367,7 @@ export default function WalletPage() {
                 Pay
               </Button>
             </HStack>
-            <Text fontSize="xs" color="gray.500">
+            <Text fontSize="xs" color="muted">
               You'll be redirected to Paystack to complete payment, then brought back here.
             </Text>
           </Stack>
@@ -377,8 +377,8 @@ export default function WalletPage() {
         <Box
           p={5}
           bg="surface"
-          border={BACHS_LOCKED ? "1px dashed #E5E3DD" : "1px solid #E5E3DD"}
-          borderRadius="lg"
+          border={BACHS_LOCKED ? "1px dashed {colors.line}" : "1px solid {colors.line}"}
+          borderRadius="card"
           h="100%"
           cursor={BACHS_LOCKED ? "not-allowed" : undefined}
           onClick={BACHS_LOCKED ? notifyBachsLocked : undefined}
@@ -405,11 +405,11 @@ export default function WalletPage() {
           </Flex>
 
           <Box opacity={BACHS_LOCKED ? 0.6 : 1} pointerEvents={BACHS_LOCKED ? "none" : undefined}>
-            <Text fontSize="sm" color="gray.600" mb={4}>
+            <Text fontSize="sm" color="muted" mb={4}>
               Pay by card, bank transfer, mobile money or crypto on Bachs's hosted checkout. Priced in USD.
             </Text>
 
-            <Heading size="xs" textTransform="uppercase" color="gray.500" mb={2}>Deposit</Heading>
+            <Heading size="xs" color="muted" mb={2}>Deposit</Heading>
             <Stack gap={3}>
               <HStack>
                 <Input flex="1" minW={0} type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step={1}
@@ -428,7 +428,7 @@ export default function WalletPage() {
                   {BACHS_LOCKED ? (<><LuLock aria-hidden="true" /> Locked</>) : "Pay"}
                 </Button>
               </HStack>
-              <Text fontSize="xs" color="gray.500">
+              <Text fontSize="xs" color="muted">
                 {BACHS_LOCKED
                   ? "Bachs deposits are in beta and will open soon. M-Pesa and Paystack are available now."
                   : bachsUsdPreview
@@ -444,11 +444,11 @@ export default function WalletPage() {
         <Heading size="sm" mb={3}>Transactions</Heading>
         <Stack gap={2}>
           {visibleTransactions.map((t) => (
-            <Flex key={t.id} p={3} bg="surface" border="1px solid #E5E3DD" borderRadius="md"
+            <Flex key={t.id} p={3} bg="surface" border="1px solid {colors.line}" borderRadius="md"
               justify="space-between" align="center" gap={3}>
               <Box minW={0}>
                 <Text fontWeight="600" textTransform="capitalize">{t.type}</Text>
-                <Text fontSize="xs" color="gray.500" wordBreak="break-word">
+                <Text fontSize="xs" color="muted" wordBreak="break-word">
                   {new Date(t.created_at).toLocaleString()}{t.receipt ? ` · ${t.receipt}` : ""}
                 </Text>
               </Box>
@@ -458,12 +458,12 @@ export default function WalletPage() {
               </HStack>
             </Flex>
           ))}
-          {wallet && transactions.length === 0 && <Text color="gray.500">No transactions yet.</Text>}
+          {wallet && transactions.length === 0 && <Text color="muted">No transactions yet.</Text>}
         </Stack>
 
         {txTotalPages > 1 && (
           <>
-            <Text fontSize="xs" color="gray.500" textAlign="center" mt={4}>
+            <Text fontSize="xs" color="muted" textAlign="center" mt={4}>
               Showing {txStart + 1}–{Math.min(txStart + TX_PAGE_SIZE, transactions.length)} of {transactions.length}
             </Text>
             <PaginationControls
