@@ -197,13 +197,13 @@ export function useDocDownload(kind: DocKind) {
             <Dialog.Body pb={6}>
               <Stack gap={3}>
                 <Text fontSize="sm">You've used your free {KIND_LABEL[kind]} download.</Text>
-                <Text fontSize="sm" color="gray.600">
+                <Text fontSize="sm" color="muted">
                   Unlock {each} more CV and {each} more cover letter downloads for ${priceUsd}
                   {priceKes ? ` (KES ${priceKes})` : ""}. One payment covers both.
                 </Text>
                 {waiting ? (
                   <>
-                    <Text fontSize="sm" color="gray.600">
+                    <Text fontSize="sm" color="muted">
                       Finish the payment in the new tab. This window unlocks automatically, and your work here is kept.
                     </Text>
                     <Button variant="outline" colorPalette="brand" onClick={checkUnlocked}>
