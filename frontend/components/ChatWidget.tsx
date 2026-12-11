@@ -26,7 +26,7 @@ const LINK_RE =
 function renderText(text: string) {
   return text.split(LINK_RE).map((part, i) => {
     if (i % 2 === 0) return part;
-    const style = { color: "#2F4F3F", textDecoration: "underline", fontWeight: 600 };
+    const style = { color: "var(--chakra-colors-brand-fg)", textDecoration: "underline", fontWeight: 600 };
     return part.startsWith("/") ? (
       <NextLink key={i} href={part} style={style}>{part}</NextLink>
     ) : (
@@ -119,7 +119,7 @@ export default function ChatWidget() {
       h={{ base: "75dvh", md: "540px" }}
       maxH="calc(100dvh - 96px)" /* header (~57px) + bottom offset (20px) + gap */
       bg="surface"
-      border="1px solid #E5E3DD"
+      border="1px solid {colors.line}"
       borderRadius="xl"
       boxShadow="0 12px 40px rgba(0,0,0,0.18)"
       overflow="hidden"
@@ -137,7 +137,7 @@ export default function ChatWidget() {
 
       <Box flex={1} minH={0} overflowY="auto" px={3} py={3} bg="background">
         <Flex direction="column" gap={3}>
-          <Box alignSelf="flex-start" maxW="85%" bg="surface" color="text" border="1px solid #E5E3DD" borderRadius="lg" px={3} py={2}>
+          <Box alignSelf="flex-start" maxW="85%" bg="surface" color="text" border="1px solid {colors.line}" borderRadius="card" px={3} py={2}>
             <Text fontSize="sm" whiteSpace="pre-wrap">{GREETING}</Text>
           </Box>
 
@@ -158,8 +158,8 @@ export default function ChatWidget() {
               maxW="85%"
               bg={m.role === "user" ? "brand.500" : "surface"}
               color={m.role === "user" ? "white" : "text"}
-              border={m.role === "user" ? "none" : "1px solid #E5E3DD"}
-              borderRadius="lg"
+              border={m.role === "user" ? "none" : "1px solid {colors.line}"}
+              borderRadius="card"
               px={3}
               py={2}
             >
@@ -170,15 +170,15 @@ export default function ChatWidget() {
           ))}
 
           {sending && (
-            <Box alignSelf="flex-start" bg="surface" color="text" border="1px solid #E5E3DD" borderRadius="lg" px={3} py={2}>
-              <Text fontSize="sm" color="gray.500">Perchie is typing…</Text>
+            <Box alignSelf="flex-start" bg="surface" color="text" border="1px solid {colors.line}" borderRadius="card" px={3} py={2}>
+              <Text fontSize="sm" color="muted">Perchie is typing…</Text>
             </Box>
           )}
           <div ref={endRef} />
         </Flex>
       </Box>
 
-      <Flex gap={2} p={3} borderTop="1px solid #E5E3DD" align="flex-end" bg="surface" flexShrink={0}>
+      <Flex gap={2} p={3} borderTop="1px solid {colors.line}" align="flex-end" bg="surface" flexShrink={0}>
         <Textarea
           placeholder="Ask Perchie…"
           value={input}
