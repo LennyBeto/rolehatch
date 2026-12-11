@@ -21,8 +21,8 @@ export default function SearchBar() {
   };
 
   return (
-    <Box bg="surface" borderBottom="1px solid #E5E3DD" py={5}>
-      <form onSubmit={handleSearch}>
+    <Box bg="surface" borderBottom="1px solid" borderColor="line" py={5}>
+      <form onSubmit={handleSearch} role="search">
         <Flex
           direction={{ base: "column", sm: "row" }}
           maxW="700px"
@@ -31,23 +31,25 @@ export default function SearchBar() {
           gap={3}
           w="full"
         >
+          {/* Focus ring comes from the theme (gray.focusRing -> brand green) */}
           <Input
             placeholder="Job title or keyword"
+            aria-label="Job title or keyword"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            bg="white"
-            borderColor="gray.300"
-            borderRadius="md"
+            bg="background"
+            borderColor="line"
+            borderRadius="field"
             size="lg"
             w="full"
             minW={0}
-            _focus={{ borderColor: "brand.500", boxShadow: "0 0 0 1px #2F4F3F" }}
           />
           <Button
             type="submit"
             colorPalette="brand"
             size="lg"
             px={8}
+            borderRadius="field"
             w={{ base: "full", sm: "auto" }}
             flexShrink={0}
           >
