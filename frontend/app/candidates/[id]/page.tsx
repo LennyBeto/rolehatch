@@ -49,7 +49,7 @@ export default function CandidateProfilePage() {
             </a>
           </Button>
         ) : (
-          <Text color="gray.500">No CV uploaded yet.</Text>
+          <Text color="muted">No CV uploaded yet.</Text>
         )}
       </Stack>
     </Box>
