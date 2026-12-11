@@ -41,7 +41,7 @@ export default function CompanyProfileView({ company }: { company: CompanyPageDa
           textAlign={{ base: "center", sm: "left" }}
           mb={6}
         >
-          <Image src={logoUrl} alt={`${company.name} logo`} boxSize="64px" borderRadius="lg" flexShrink={0} />
+          <Image src={logoUrl} alt={`${company.name} logo`} boxSize="64px" borderRadius="card" flexShrink={0} />
           <Box flex="1" minW={0}>
             <HStack gap={3} justify={{ base: "center", sm: "flex-start" }} wrap="wrap">
               <Heading as="h1" size="xl" color="text">{company.name}</Heading>
@@ -52,7 +52,7 @@ export default function CompanyProfileView({ company }: { company: CompanyPageDa
               )}
             </HStack>
             {profile?.tagline && (
-              <Text color="fg.muted" mt={1}>{profile.tagline}</Text>
+              <Text color="muted" mt={1}>{profile.tagline}</Text>
             )}
             {facts.length > 0 && (
               <Wrap gap={2} mt={3} justify={{ base: "center", sm: "flex-start" }}>
@@ -79,7 +79,7 @@ export default function CompanyProfileView({ company }: { company: CompanyPageDa
         </Flex>
 
         {profile?.about && (
-          <Box bg="surface" border="1px solid" borderColor="line" borderRadius="lg" p={{ base: 4, md: 6 }} mb={8}>
+          <Box bg="surface" border="1px solid" borderColor="line" borderRadius="card" p={{ base: 4, md: 6 }} mb={8}>
             <Heading as="h2" size="md" color="text" mb={2}>About {company.name}</Heading>
             <Text color="text" fontSize="sm" lineHeight="1.7" whiteSpace="pre-wrap">{profile.about}</Text>
           </Box>
@@ -93,7 +93,7 @@ export default function CompanyProfileView({ company }: { company: CompanyPageDa
             {company.jobs.map((job) => <JobCard key={job.id} job={job} />)}
           </Stack>
         ) : (
-          <Text color="fg.muted">No open roles right now. Check back soon.</Text>
+          <Text color="muted">No open roles right now. Check back soon.</Text>
         )}
       </Box>
     </Box>
