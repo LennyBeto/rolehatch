@@ -57,7 +57,7 @@ export default function CVPreview({ cv, template: t, scale = 0.62 }: Props) {
     <div
       style={{
         width: PAGE_W * PX_PER_PT * scale, height: PAGE_H * PX_PER_PT * scale, overflow: "hidden",
-        background: "#fff", border: "1px solid #E5E3DD", borderRadius: 6, flexShrink: 0,
+        background: "#fff", border: "1px solid var(--chakra-colors-line)", borderRadius: 6, flexShrink: 0,
       }}
     >
       <div
