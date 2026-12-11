@@ -131,7 +131,7 @@ export default function ApplicantProfilePage() {
   return (
     <Box maxW="700px" mx="auto" py={12} px={4}>
       <Heading size="lg" color="text" mb={1}>Your Applicant Profile</Heading>
-      <Text color="gray.600" mb={8}>
+      <Text color="muted" mb={8}>
         Register your profile so employers can find and view you directly.
       </Text>
 
@@ -168,7 +168,7 @@ export default function ApplicantProfilePage() {
 
             {resumeMode === "file" ? (
               <>
-                <Text fontSize="sm" color="gray.600" mb={2}>
+                <Text fontSize="sm" color="muted" mb={2}>
                   {existingCvName ? `Current CV: ${existingCvName}` : "Upload your CV (PDF or Word, max 5MB)"}
                 </Text>
                 <Input
@@ -180,7 +180,7 @@ export default function ApplicantProfilePage() {
               </>
             ) : (
               <>
-                <Text fontSize="sm" color="gray.600" mb={2}>
+                <Text fontSize="sm" color="muted" mb={2}>
                   Paste your resume text below (minimum 50 characters)
                 </Text>
                 <Textarea
@@ -206,7 +206,7 @@ export default function ApplicantProfilePage() {
       </Box>
 
       {hasResumeOnFile && (
-        <Box mt={10} pt={8} borderTop="1px solid #E5E3DD">
+        <Box mt={10} pt={8} borderTop="1px solid {colors.line}">
           <HStack justify="space-between" mb={3}>
             <Heading size="md" color="text">My Resume</Heading>
             <Button size="sm" variant="outline" colorPalette="brand" loading={scanning} onClick={runScan}>
@@ -214,7 +214,7 @@ export default function ApplicantProfilePage() {
             </Button>
           </HStack>
 
-          <Text fontSize="sm" color="gray.600" mb={3}>{existingCvName}</Text>
+          <Text fontSize="sm" color="muted" mb={3}>{existingCvName}</Text>
 
           <HStack gap={3} mb={4} flexWrap="wrap">
             {atsScore !== null && (
@@ -236,7 +236,7 @@ export default function ApplicantProfilePage() {
           </HStack>
 
           {lastScanResult && (
-            <Box bg="surface" p={4} borderRadius="md" border="1px solid #E5E3DD">
+            <Box bg="surface" p={4} borderRadius="md" border="1px solid {colors.line}">
               <Text fontSize="sm" fontWeight="600" mb={2}>Suggestions</Text>
               <List.Root fontSize="sm" gap={1} ps={4}>
                 {lastScanResult.suggestions.map((s, i) => (
