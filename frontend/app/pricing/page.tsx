@@ -99,7 +99,7 @@ export default function PricingPage() {
         <Heading as="h1" fontSize={{ base: "2xl", md: "3xl" }} color="text" mb={3}>
           Pricing for Employers
         </Heading>
-        <Text fontSize={{ base: "sm", md: "md" }} lineHeight="1.6" color="fg.muted">
+        <Text fontSize={{ base: "sm", md: "md" }} lineHeight="1.6" color="muted">
           {PLANS_LIVE
             ? `PerchRole is free to post on. Feature a single listing for ${FEATURE_PRICING.card.display}, or save with a monthly plan: more featured listings, longer analytics history and faster support.`
             : "PerchRole is free to post on. Featured placement is the only paid option for now: simple, transparent and pay-per-listing. Monthly plans are coming soon."}
