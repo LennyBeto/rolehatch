@@ -31,14 +31,14 @@ export default function MyApplicationsTable() {
   }, []);
 
   return (
-    <Box mt={10} pt={8} borderTop="1px solid #E5E3DD">
+    <Box mt={10} pt={8} borderTop="1px solid {colors.line}">
       <Heading size="md" color="text" mb={1}>My Applications</Heading>
-      <Text color="gray.600" fontSize="sm" mb={4}>
+      <Text color="muted" fontSize="sm" mb={4}>
         Jobs you&apos;ve marked as applied — {applications.length} total.
       </Text>
 
       {loading ? null : applications.length === 0 ? (
-        <Text color="gray.500" fontSize="sm">
+        <Text color="muted" fontSize="sm">
           You haven&apos;t marked any jobs as applied yet. Use &quot;Mark Applied&quot; on a listing to track it here.
         </Text>
       ) : (
