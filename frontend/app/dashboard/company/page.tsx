@@ -123,7 +123,7 @@ export default function EditCompanyPage() {
   if (status === "error" || !meta) {
     return (
       <Box maxW="600px" mx="auto" py={12} px={4}>
-        <Text color="fg.muted">Something went wrong loading this page. Please refresh.</Text>
+        <Text color="muted">Something went wrong loading this page. Please refresh.</Text>
       </Box>
     );
   }
@@ -132,7 +132,7 @@ export default function EditCompanyPage() {
     return (
       <Box maxW="600px" mx="auto" py={12} px={4}>
         <Heading size="lg" color="text" mb={2}>Company page</Heading>
-        <Text color="fg.muted" mb={6}>
+        <Text color="muted" mb={6}>
           Your own company page, with your story, links and open roles, is included with the Enterprise plan.
         </Text>
         <Button asChild colorPalette="brand" borderRadius="full">
@@ -146,7 +146,7 @@ export default function EditCompanyPage() {
     return (
       <Box maxW="600px" mx="auto" py={12} px={4}>
         <Heading size="lg" color="text" mb={2}>Company page</Heading>
-        <Text color="fg.muted" mb={6}>
+        <Text color="muted" mb={6}>
           Post your first job and PerchRole will create your company page automatically.
         </Text>
         <Button asChild colorPalette="brand" borderRadius="full">
@@ -159,7 +159,7 @@ export default function EditCompanyPage() {
   return (
     <Box maxW="600px" mx="auto" py={12} px={4}>
       <Heading size="lg" color="text" mb={1}>Company page</Heading>
-      <Text color="fg.muted" mb={2}>
+      <Text color="muted" mb={2}>
         This is what candidates see on your PerchRole page for {meta.company_name}.
       </Text>
       <Button asChild variant="outline" colorPalette="brand" size="sm" borderRadius="full" mb={8}>
