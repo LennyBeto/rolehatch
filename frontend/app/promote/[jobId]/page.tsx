@@ -56,7 +56,7 @@ export default function PromoteJobPage() {
   return (
     <Box maxW="500px" mx="auto" mt={20} px={4} textAlign="center">
       <Heading size="md" mb={3}>Feature this listing</Heading>
-      <Text color="fg.muted" mb={6}>
+      <Text color="muted" mb={6}>
         Pin your job to the top of search results for {FEATURE_DAYS} days — {FEATURE_PRICING.mpesa.display}.
       </Text>
 
@@ -65,7 +65,7 @@ export default function PromoteJobPage() {
           <Button colorPalette="brand" w="full" loading={busy} onClick={featureWithPlan}>
             Feature with your plan
           </Button>
-          <Text fontSize="sm" color="fg.muted" mt={2}>
+          <Text fontSize="sm" color="muted" mt={2}>
             Uses one of your monthly featured listings. Or pay for this listing below.
           </Text>
         </Box>
