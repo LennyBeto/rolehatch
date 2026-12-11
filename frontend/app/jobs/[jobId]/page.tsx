@@ -136,7 +136,7 @@ export default async function JobDetailPage(
         )}
         <Box flex={1}>
           <Heading as="h1" size="lg" color="text" mb={1}>{job.title}</Heading>
-          <Text color="gray.600">
+          <Text color="muted">
             {job.company_name ?? "Company"} · {job.location ?? "Location unspecified"}
           </Text>
         </Box>
@@ -171,7 +171,7 @@ export default async function JobDetailPage(
         {job.description ? (
           <Text whiteSpace="pre-wrap" color="text" fontSize="sm" lineHeight="1.7">{job.description}</Text>
         ) : (
-          <Text color="gray.500" fontSize="sm">
+          <Text color="muted" fontSize="sm">
             The full description is available on the employer&apos;s site — use the Apply button below.
           </Text>
         )}
