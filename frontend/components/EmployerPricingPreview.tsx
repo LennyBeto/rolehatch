@@ -37,14 +37,14 @@ export default function EmployerPricingPreview({
           </VisuallyHidden>
         ) : (
           <>
-            <Heading as="h2" size="lg" color="text" mb={2}>Reach candidates directly</Heading>
-            <Text color="fg.muted" maxW="620px" mx="auto" mb={8}>{intro}</Text>
+            <Heading as="h2" size="lg" fontWeight="700" color="text" mb={2}>Reach candidates directly</Heading>
+            <Text color="muted" maxW="620px" mx="auto" mb={8}>{intro}</Text>
           </>
         )}
 
         <PricingTiers cardBg={showComparison ? "surface" : "background"} />
 
-        <Text fontSize="sm" color="fg.muted" textAlign="center" mt={5} mb={showComparison ? 12 : 8}>
+        <Text fontSize="sm" color="muted" textAlign="center" mt={5} mb={showComparison ? 12 : 8}>
           {anyPlanLive
             ? "Plans renew monthly. Cancel anytime and keep your perks until the end of the paid period."
             : "Monthly plans are rolling out soon. Featured listings are available now."}
