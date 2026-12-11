@@ -123,7 +123,7 @@ export default function PrivacyPolicyPage() {
   return (
     <Box maxW="800px" mx="auto" px={4} py={12}>
       <Heading size="lg" color="text" mb={2}>Privacy Policy</Heading>
-      <Text color="fg.muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
+      <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
 
       <Stack gap={6} color="text">
         {SECTIONS.map((s) => (
