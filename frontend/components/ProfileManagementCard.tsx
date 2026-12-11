@@ -62,9 +62,9 @@ export default function ProfileManagementCard({ cvFilename, onChanged }: Props) 
   };
 
   return (
-    <Box bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={5} mb={6}>
+    <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={5} mb={6}>
       <Heading size="md" mb={1}>Manage Profile</Heading>
-      <Text fontSize="sm" color="gray.600" mb={4}>
+      <Text fontSize="sm" color="muted" mb={4}>
         Remove your CV or reset your profile details. Use the sections above to edit or replace them.
       </Text>
 
