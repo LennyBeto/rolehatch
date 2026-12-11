@@ -10,14 +10,14 @@ export default function CoverLetterTemplatePicker() {
   return (
     <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={6}>
       {COVER_LETTER_TEMPLATES.map((t) => (
-        <Stack key={t.id} gap={3} bg="surface" border="1px solid #E5E3DD" borderRadius="lg" p={4}>
+        <Stack key={t.id} gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
           <Box
             position="relative"
             height="360px"
             overflow="hidden"
             borderRadius="md"
-            border="1px solid #E5E3DD"
-            bg="gray.100"
+            border="1px solid {colors.line}"
+            bg="background"
             aria-hidden="true"
           >
             <Box
@@ -40,7 +40,7 @@ export default function CoverLetterTemplatePicker() {
               <Heading size="sm" color="text">{t.name}</Heading>
               <Badge colorPalette="brand" variant="subtle">ATS-friendly</Badge>
             </Stack>
-            <Text fontSize="sm" color="gray.600">{t.description}</Text>
+            <Text fontSize="sm" color="muted">{t.description}</Text>
           </Box>
 
           <Button asChild colorPalette="brand" w="full">
