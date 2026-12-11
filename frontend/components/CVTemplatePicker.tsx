@@ -149,15 +149,15 @@ export default function CVTemplatePicker() {
     <>
       <Stack gap={8}>
         {/* Example CV */}
-        <Box bg="surface" p={5} borderRadius="lg" border="1px solid #E5E3DD">
+        <Box bg="surface" p={5} borderRadius="card" border="1px solid {colors.line}">
           <Heading size="sm" mb={1}>Example of an ATS-ready CV</Heading>
-          <Text fontSize="sm" color="gray.600" mb={3}>
+          <Text fontSize="sm" color="muted" mb={3}>
             Single column, standard headings, plain bullets and right-aligned dates. Every template below follows this structure.
           </Text>
           <Image
             src="/samples/cv-sample.jpg"
             alt="Example ATS-friendly CV for John Smith"
-            w="full" maxW="420px" border="1px solid #E5E3DD" borderRadius="md"
+            w="full" maxW="420px" border="1px solid {colors.line}" borderRadius="md"
           />
           <Button mt={3} size="sm" variant="outline" colorPalette="brand" onClick={() => loadCv({ ...SAMPLE_CV })}>
             Try the templates with this sample
@@ -165,7 +165,7 @@ export default function CVTemplatePicker() {
         </Box>
 
         {/* Step 1 — import */}
-        <Box bg="surface" p={5} borderRadius="lg" border="1px solid #E5E3DD">
+        <Box bg="surface" p={5} borderRadius="card" border="1px solid {colors.line}">
           <Heading size="sm" mb={3}>1. Import your CV</Heading>
           <HStack mb={3}>
             <Button size="sm" colorPalette="brand" variant={source === "pdf" ? "solid" : "outline"} onClick={() => setSource("pdf")}>PDF</Button>
@@ -176,7 +176,7 @@ export default function CVTemplatePicker() {
           ) : (
             <>
               <Input placeholder="https://docs.google.com/document/d/..." value={docUrl} onChange={(e) => setDocUrl(e.target.value)} />
-              <Text fontSize="xs" color="gray.500" mt={1}>Sharing must be set to “Anyone with the link can view”.</Text>
+              <Text fontSize="xs" color="muted" mt={1}>Sharing must be set to “Anyone with the link can view”.</Text>
             </>
           )}
           <Button mt={4} colorPalette="brand" loading={parsing} onClick={handleParse}>Parse CV</Button>
@@ -185,21 +185,21 @@ export default function CVTemplatePicker() {
         {/* Step 2 — template (always visible, each card previews the example CV) */}
         <Box>
           <Heading size="sm" mb={1}>2. Choose an ATS-friendly template</Heading>
-          <Text fontSize="sm" color="gray.600" mb={3}>Previews show the example CV; your own details are applied once imported.</Text>
+          <Text fontSize="sm" color="muted" mb={3}>Previews show the example CV; your own details are applied once imported.</Text>
           <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap={4}>
             {templates.map((t) => (
               <Box
                 key={t.id} role="radio" aria-checked={selected === t.id} tabIndex={0}
                 onClick={() => setSelected(t.id)}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelected(t.id)}
-                cursor="pointer" bg="surface" p={4} borderRadius="lg"
-                border="2px solid" borderColor={selected === t.id ? "brand.500" : "#E5E3DD"}
+                cursor="pointer" bg="surface" p={4} borderRadius="card"
+                border="2px solid" borderColor={selected === t.id ? "brand.focusRing" : "line"}
               >
                 <HStack justify="space-between" mb={1}>
                   <Text fontWeight="600">{t.name}</Text>
                   <Badge colorPalette="brand" variant="subtle">ATS-safe</Badge>
                 </HStack>
-                <Text fontSize="sm" color="gray.600" mb={3}>{t.description}</Text>
+                <Text fontSize="sm" color="muted" mb={3}>{t.description}</Text>
                 <Box display="flex" justifyContent="center" pointerEvents="none">
                   <CVPreview cv={SAMPLE_CV} template={t} scale={0.3} />
                 </Box>
@@ -213,7 +213,7 @@ export default function CVTemplatePicker() {
           <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
             <Stack gap={3}>
               <Heading size="sm">3. Review and complete your details</Heading>
-              <Box bg="surface" p={4} borderRadius="lg" border="1px solid #E5E3DD">
+              <Box bg="surface" p={4} borderRadius="card" border="1px solid {colors.line}">
                 <HStack justify="space-between" mb={2}>
                   <Text fontWeight="600">CV readiness</Text>
                   <Badge colorPalette={readiness.score >= 95 ? "green" : "orange"} variant="solid">{readiness.score}%</Badge>
@@ -236,7 +236,7 @@ export default function CVTemplatePicker() {
                 return (
                   <Box key={key}>
                     <Text fontWeight="600" fontSize="sm" mb={1}>{template.labels?.[key] || meta.fallbackLabel}</Text>
-                    <Text fontSize="xs" color="gray.500" mb={1}>{meta.help}</Text>
+                    <Text fontSize="xs" color="muted" mb={1}>{meta.help}</Text>
                     <Textarea
                       rows={meta.rows}
                       placeholder={meta.placeholder}
@@ -248,14 +248,14 @@ export default function CVTemplatePicker() {
               })}
 
               {remaining !== null && (
-                <Text fontSize="xs" color="gray.500">
+                <Text fontSize="xs" color="muted">
                   {remaining} CV download{remaining === 1 ? "" : "s"} left
                 </Text>
               )}
               <Button colorPalette="brand" size="lg" loading={working} onClick={handleDownload}>Download PDF</Button>
             </Stack>
             <Box overflowX="auto">
-              <Text fontSize="xs" color="gray.500" mb={1}>Preview (page 1) — {template.name}</Text>
+              <Text fontSize="xs" color="muted" mb={1}>Preview (page 1) — {template.name}</Text>
               <CVPreview cv={cv} template={template} scale={0.62} />
             </Box>
           </SimpleGrid>
