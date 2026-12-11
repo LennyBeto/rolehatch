@@ -93,7 +93,7 @@ export default function ATSScanCard() {
   };
 
   return (
-    <Box bg="surface" p={6} borderRadius="lg" border="1px solid #E5E3DD">
+    <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}">
       <HStack justify="space-between" mb={1}>
         <Heading size="md" color="text">ATS Scan</Heading>
         {quota && (
@@ -102,10 +102,10 @@ export default function ATSScanCard() {
           </Badge>
         )}
       </HStack>
-      <Text color="gray.600" fontSize="sm" mb={1}>
+      <Text color="muted" fontSize="sm" mb={1}>
         Your first scan is free. After that, {quota?.pack_scans ?? 3} more scans cost ${quota?.pack_price_usd ?? 3.99}.
       </Text>
-      <Text color="gray.500" fontSize="xs" mb={4}>
+      <Text color="muted" fontSize="xs" mb={4}>
         Scans are shared with the Run ATS Scan button in CV &amp; ATS Screening above.
       </Text>
 
@@ -126,7 +126,7 @@ export default function ATSScanCard() {
       )}
 
       {result && (
-        <Box mt={5} pt={4} borderTop="1px solid #E5E3DD">
+        <Box mt={5} pt={4} borderTop="1px solid {colors.line}">
           <Heading size="lg" color={scoreColor(result.overall_score)} mb={3}>
             {result.overall_score}/100
           </Heading>
@@ -140,9 +140,9 @@ export default function ATSScanCard() {
           </Stack>
           {result.suggestions.length > 0 ? (
             <Stack gap={2}>
-              <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="600">Suggestions</Text>
+              <Text fontSize="xs" color="muted" fontWeight="600">Suggestions</Text>
               {result.suggestions.map((s) => (
-                <Text key={s} fontSize="sm" color="gray.700">• {s}</Text>
+                <Text key={s} fontSize="sm" color="text">• {s}</Text>
               ))}
             </Stack>
           ) : (
