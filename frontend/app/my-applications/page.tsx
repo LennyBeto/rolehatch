@@ -37,7 +37,7 @@ export default function MyApplicationsPage() {
   return (
     <Box maxW="800px" mx="auto" mt={12} px={4} pb={12}>
       <Heading size="lg" mb={1}>My Applications</Heading>
-      <Text color="gray.600" mb={6}>
+      <Text color="muted" mb={6}>
         Jobs you've marked as applied — {jobs.length} total.
       </Text>
 
@@ -46,7 +46,7 @@ export default function MyApplicationsPage() {
           <Spinner size="sm" color="brand.500" />
         </Center>
       ) : jobs.length === 0 ? (
-        <Text color="gray.500">
+        <Text color="muted">
           You haven't marked any jobs as applied yet. Use "Mark Applied" on a listing to track it here.
         </Text>
       ) : (
