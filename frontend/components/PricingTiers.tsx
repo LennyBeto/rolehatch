@@ -96,7 +96,7 @@ function buildTiers(): TierView[] {
           borderRadius="full"
           borderStyle="dashed"
           borderColor="line"
-          color="fg.muted"
+          color="muted"
           disabled
           _disabled={{ opacity: 1, cursor: "not-allowed" }}
         >
@@ -119,7 +119,7 @@ function TierCard({ tier, cardBg }: { tier: TierView; cardBg: CardBg }) {
       gap={4}
       p={{ base: 4, md: 5 }}
       bg={cardBg}
-      borderRadius="lg"
+      borderRadius="card"
       // Same 1px border on every card so content never shifts between tiers.
       // The recommended ring is a box-shadow, which also survives the global dark-mode border override.
       border="1px solid"
@@ -135,13 +135,19 @@ function TierCard({ tier, cardBg }: { tier: TierView; cardBg: CardBg }) {
             {tier.name}
           </Heading>
           {tier.recommended && (
-            <Badge colorPalette="brand" variant="solid" borderRadius="full" px={2.5}>
+            <Badge
+              bg={{ base: "brand.solid", _dark: "brand.300" }}
+              color={{ base: "brand.contrast", _dark: "brand.900" }}
+              borderRadius="full"
+              px={2.5}
+              textTransform="none"
+            >
               Recommended
             </Badge>
           )}
         </HStack>
         {/* Two lines reserved on desktop so prices line up across cards */}
-        <Text fontSize="sm" lineHeight="1.5" color="fg.muted" minH={{ lg: "3em" }}>
+        <Text fontSize="sm" lineHeight="1.5" color="muted" minH={{ lg: "3em" }}>
           {tier.summary}
         </Text>
       </Stack>
@@ -150,7 +156,7 @@ function TierCard({ tier, cardBg }: { tier: TierView; cardBg: CardBg }) {
         <Heading fontSize="2xl" color="brand.fg" lineHeight="1.1" css={{ fontVariantNumeric: "tabular-nums" }}>
           {tier.price}
         </Heading>
-        <Text fontSize="sm" color="fg.muted" mt={0.5}>{tier.cadence}</Text>
+        <Text fontSize="sm" color="muted" mt={0.5}>{tier.cadence}</Text>
       </Box>
 
       <Stack gap={1.5}>
@@ -159,7 +165,7 @@ function TierCard({ tier, cardBg }: { tier: TierView; cardBg: CardBg }) {
         <Box aria-hidden h="5px" bg="brand.muted" borderRadius="full" overflow="hidden">
           <Box h="full" w={barWidth} bg="brand.focusRing" borderRadius="full" />
         </Box>
-        <Text fontSize="xs" color="fg.muted">{tier.caption}</Text>
+        <Text fontSize="xs" color="muted">{tier.caption}</Text>
       </Stack>
 
       <Stack
