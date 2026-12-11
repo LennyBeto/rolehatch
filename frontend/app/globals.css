@@ -23,20 +23,11 @@
   --foreground: #ededed;
   --ring: #9CC5AE;
   --hover-tint: rgba(156, 197, 174, 0.14);
-  /* Low-opacity white scales with whatever's behind it (background vs surface),
-     so it reads as a soft hairline instead of a hard-edged outline. */
-  --border-soft: rgba(255, 255, 255, 0.09);
   color-scheme: dark;
 }
 
-/* Safety net: keeps every border (including any still hardcoded) soft in dark mode.
-   Once all "#E5E3DD" borders are migrated to {colors.line}, this block can be deleted.
-   Chakra buttons are excluded so their themed hover/outline borders can show. */
-html.dark *:not(.chakra-button),
-html.dark *:not(.chakra-button)::before,
-html.dark *:not(.chakra-button)::after {
-  border-color: var(--border-soft) !important;
-}
+/* Borders: every component now uses the {colors.line} / {colors.border} tokens, which
+   carry their own dark values, so the old global border-color !important override is gone. */
 
 body {
   background: var(--background);
