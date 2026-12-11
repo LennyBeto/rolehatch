@@ -24,9 +24,18 @@ const linkStyles = {
   borderRadius: "sm",
   minH: "44px",
   px: 1,
-  _hover: { color: "brand.600" },
-  _focusVisible: { outline: "2px solid", outlineColor: "brand.500", outlineOffset: "2px" },
+  // brand.600 is darker than the text on a dark surface, so dark mode goes lighter instead
+  _hover: { color: { base: "brand.600", _dark: "brand.300" } },
+  _focusVisible: { outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" },
 };
+
+// Shared field look: cream fill, hairline border, field radius
+const fieldProps = {
+  minH: "48px",
+  bg: "background",
+  borderColor: "line",
+  borderRadius: "field",
+} as const;
 
 export default function JobAlertForm() {
   const [mode, setMode] = useState<"subscribe" | "unsubscribe">("subscribe");
@@ -81,16 +90,17 @@ export default function JobAlertForm() {
     <Box
       bg="surface"
       p={{ base: 4, md: 6 }}
-      borderRadius="lg"
-      border="1px solid #E5E3DD"
+      borderRadius="card"
+      border="1px solid"
+      borderColor="line"
       maxW="700px"
       mx={{ base: 4, md: "auto" }}
       my={10}
     >
-      <Heading size="md" color="text" mb={1}>
+      <Heading size="md" fontWeight="600" color="text" mb={1}>
         {isUnsub ? "Unsubscribe from job alerts" : "Never miss a matching role"}
       </Heading>
-      <Text color="gray.600" fontSize="sm" mb={4}>
+      <Text color="muted" fontSize="sm" mb={4}>
         {isUnsub
           ? "Enter the email you subscribed with and we'll stop sending alerts."
           : "Get new jobs emailed to you as soon as they're posted — free, unsubscribe anytime."}
@@ -101,11 +111,12 @@ export default function JobAlertForm() {
           <Flex direction={{ base: "column", md: "row" }} gap={3} w="full">
             <Input
               placeholder="you@email.com"
+              aria-label="Email address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              minH="48px"
+              {...fieldProps}
               flex={{ base: "none", md: 1 }}
               minW={0}
               w={{ base: "full", md: "auto" }}
@@ -115,6 +126,7 @@ export default function JobAlertForm() {
               colorPalette="brand"
               loading={submitting}
               minH="48px"
+              borderRadius="field"
               flexShrink={0}
               w={{ base: "full", md: "auto" }}
             >
@@ -133,20 +145,22 @@ export default function JobAlertForm() {
             {/* flex ratios apply only in row mode (md+). In column mode they collapse the height. */}
             <Input
               placeholder="you@email.com"
+              aria-label="Email address"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              minH="48px"
+              {...fieldProps}
               flex={{ base: "none", md: 2 }}
               minW={0}
               w={{ base: "full", md: "auto" }}
             />
             <Input
               placeholder="Keyword (optional)"
+              aria-label="Keyword (optional)"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              minH="48px"
+              {...fieldProps}
               flex={{ base: "none", md: 2 }}
               minW={0}
               w={{ base: "full", md: "auto" }}
@@ -160,7 +174,7 @@ export default function JobAlertForm() {
               w={{ base: "full", md: "auto" }}
             >
               <Select.Control>
-                <Select.Trigger minH="48px">
+                <Select.Trigger aria-label="Alert frequency" {...fieldProps}>
                   <Select.ValueText />
                 </Select.Trigger>
               </Select.Control>
@@ -179,6 +193,7 @@ export default function JobAlertForm() {
               colorPalette="brand"
               loading={submitting}
               minH="48px"
+              borderRadius="field"
               flexShrink={0}
               w={{ base: "full", md: "auto" }}
             >
@@ -186,7 +201,7 @@ export default function JobAlertForm() {
             </Button>
           </Flex>
           <Flex mt={2} align="center" wrap="wrap" columnGap={1}>
-            <Text as="span" fontSize="sm" color="gray.600">Already subscribed?</Text>
+            <Text as="span" fontSize="sm" color="muted">Already subscribed?</Text>
             <Box {...linkStyles} onClick={() => setMode("unsubscribe")}>
               Unsubscribe
             </Box>
