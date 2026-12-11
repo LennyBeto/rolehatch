@@ -132,9 +132,9 @@ export default function CVUploadSection({
   };
 
   return (
-    <Box bg="surface" p={{ base: 4, md: 6 }} borderRadius="lg" border="1px solid" borderColor="line" mb={8}>
+    <Box bg="surface" p={{ base: 4, md: 6 }} borderRadius="card" border="1px solid" borderColor="line" mb={8}>
       <Heading size="md" mb={1}>CV & ATS Screening</Heading>
-      <Text color="gray.600" fontSize="sm" mb={4}>
+      <Text color="muted" fontSize="sm" mb={4}>
         Upload your CV and run it through our ATS screening tool to see how well it matches
         applicant tracking systems used by employers. Scanning also enables job match scoring —
         listings will show how well they fit your resume.
@@ -207,7 +207,7 @@ export default function CVUploadSection({
 
       {cvFilename && (
         <HStack gap={3} mb={4} flexWrap="wrap">
-          <Text fontSize="sm" color="gray.600" wordBreak="break-word">
+          <Text fontSize="sm" color="muted" wordBreak="break-word">
             Current file: <Text as="span" fontWeight="600">{cvFilename}</Text>
           </Text>
           <Badge colorPalette={hasMatchScore ? "green" : "gray"} variant="subtle" px={2} py={0.5} borderRadius="full">
@@ -277,10 +277,10 @@ export default function CVUploadSection({
                 {Object.entries(result.breakdown).map(([key, value]) => (
                   <Box key={key}>
                     <HStack justify="space-between" mb={1}>
-                      <Text fontSize="xs" color="gray.600" _dark={{ color: "gray.300" }}>
+                      <Text fontSize="xs" color="muted">
                         {BREAKDOWN_LABELS[key] ?? key}
                       </Text>
-                      <Text fontSize="xs" color="gray.600" _dark={{ color: "gray.300" }}>
+                      <Text fontSize="xs" color="muted">
                         {value}%
                       </Text>
                     </HStack>
@@ -298,7 +298,7 @@ export default function CVUploadSection({
                   <Text fontSize="sm" fontWeight="600" mb={1}>Suggestions</Text>
                   <Stack gap={1}>
                     {result.suggestions.map((s, i) => (
-                      <Text key={i} fontSize="sm" color="gray.700" _dark={{ color: "gray.300" }}>• {s}</Text>
+                      <Text key={i} fontSize="sm" color="text">• {s}</Text>
                     ))}
                   </Stack>
                 </Box>
