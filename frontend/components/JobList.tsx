@@ -1,8 +1,8 @@
 // frontend/components/JobList.tsx — wrap the results in a gated overlay when signed out
 "use client";
 import { Box, Heading, Text, Stack, Center, Flex, HStack, Button } from "@chakra-ui/react";
-import { LuSearch } from "react-icons/lu";
-import { useEffect, useState } from "react";
+import { LuChevronLeft, LuChevronRight, LuSearch } from "react-icons/lu";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/lib/AuthContext";
@@ -30,6 +30,7 @@ export default function JobList() {
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [matchSort, setMatchSort] = useState(false);
+  const featuredScrollerRef = useRef<HTMLDivElement>(null);
 
   const currentPage = Number(searchParams.get("page") ?? 1);
   const hasFilters = searchParams.toString().length > 0;
@@ -108,6 +109,18 @@ export default function JobList() {
   // Same reset as "Browse All Jobs" in the hero: drop every search/filter param
   const clearFilters = () => {
     router.push("/#listings");
+  };
+
+  const scrollFeatured = (direction: -1 | 1) => {
+    const scroller = featuredScrollerRef.current;
+    const firstCard = scroller?.firstElementChild;
+    if (!scroller || !firstCard) return;
+
+    const gap = Number.parseFloat(getComputedStyle(scroller).columnGap) || 0;
+    scroller.scrollBy({
+      left: direction * (firstCard.getBoundingClientRect().width + gap),
+      behavior: "smooth",
+    });
   };
 
   // One toolbar row: Date posted first, Sort by Best Match beside it.
@@ -212,9 +225,69 @@ export default function JobList() {
           <Heading as="h2" size="sm" color="muted" fontWeight="600" mb={3}>
             Featured roles
           </Heading>
-          <Stack gap={4}>
-            {featured.map((job) => <JobCard key={job.id} job={job} />)}
-          </Stack>
+          <Flex
+            ref={featuredScrollerRef}
+            gap={4}
+            overflowX="auto"
+            overflowY="hidden"
+            pb={2}
+            scrollSnapType="x mandatory"
+            tabIndex={0}
+            role="group"
+            aria-label="Featured roles"
+            _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
+          >
+            {featured.map((job) => (
+              <Box
+                key={job.id}
+                flex="0 0 auto"
+                w={{
+                  base: "min(88vw, 360px)",
+                  lg: featured.length > 1 ? "calc((100% - 16px) / 2)" : "min(100%, 520px)",
+                }}
+                aspectRatio={{ base: "1.08", md: "1.25", lg: "1.45" }}
+                scrollSnapAlign="start"
+              >
+                <JobCard job={job} featuredTile />
+              </Box>
+            ))}
+          </Flex>
+          {featured.length > 1 && (
+            <HStack
+              gap={2}
+              mt={3}
+              justify="flex-start"
+              display={{
+                base: "flex",
+                lg: featured.length > 2 ? "flex" : "none",
+              }}
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                colorPalette="brand"
+                borderRadius="full"
+                aria-label="Scroll featured roles left"
+                title="Scroll featured roles left"
+                onClick={() => scrollFeatured(-1)}
+              >
+                <LuChevronLeft />
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                colorPalette="brand"
+                borderRadius="full"
+                aria-label="Scroll featured roles right"
+                title="Scroll featured roles right"
+                onClick={() => scrollFeatured(1)}
+              >
+                <LuChevronRight />
+              </Button>
+            </HStack>
+          )}
         </Box>
       )}
 
