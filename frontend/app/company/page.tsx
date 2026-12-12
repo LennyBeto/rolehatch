@@ -39,13 +39,25 @@ export default function CompanyPage() {
   }, []);
 
   return (
-    <Box bg="background" minH="100vh">
-      <Box maxW="800px" mx="auto" px={4} py={12}>
-        <Heading size="lg" color="text" mb={3}>About PerchRole</Heading>
-        <Text color="muted" fontSize="lg" mb={10}>
-          A job search platform built on one idea: listings should come straight from the source.
-        </Text>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+      <Box
+        pt={12}
+        pb={10}
+      >
+        <Box maxW="800px" mx="auto" px={4}>
+          <Heading size="lg" color="text" mb={3}>About PerchRole</Heading>
+          <Text color="muted" fontSize="lg">
+            A job search platform built on one idea: listings should come straight from the source.
+          </Text>
+        </Box>
+      </Box>
 
+      <Box maxW="800px" mx="auto" px={4} pb={12}>
         <Stack gap={4}>
           {SECTIONS.map((section) => (
             <Box
