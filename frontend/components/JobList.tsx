@@ -243,9 +243,11 @@ export default function JobList() {
                 flex="0 0 auto"
                 w={{
                   base: "min(88vw, 360px)",
-                  lg: featured.length > 1 ? "calc((100% - 16px) / 2)" : "min(100%, 520px)",
+                  lg: "min(88vw, 520px)",
+                  xl: featured.length > 1 ? "calc((100% - 16px) / 2)" : "min(100%, 520px)",
                 }}
-                aspectRatio={{ base: "1.08", md: "1.25", lg: "1.45" }}
+                aspectRatio={{ base: "1.25", md: "1.4", xl: "1.5" }}
+                minH={{ base: "280px", xl: "300px" }}
                 scrollSnapAlign="start"
               >
                 <JobCard job={job} featuredTile />
