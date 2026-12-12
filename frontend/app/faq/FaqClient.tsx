@@ -55,33 +55,40 @@ const FAQS = [
 
 export default function FaqClient() {
   return (
-    <Box maxW="800px" mx="auto" px={4} py={12}>
-      <Heading size="lg" color="text" mb={2}>Frequently Asked Questions</Heading>
-      <Text color="muted" mb={8}>
-        Quick answers about searching, applying, and posting on PerchRole.
-      </Text>
-
-      <Accordion.Root collapsible multiple variant="outline">
-        {FAQS.map((item, i) => (
-          <Accordion.Item key={item.q} value={`faq-${i}`}>
-            <Accordion.ItemTrigger>
-              <Span flex="1" fontWeight="600" color="text">{item.q}</Span>
-              <Accordion.ItemIndicator />
-            </Accordion.ItemTrigger>
-            <Accordion.ItemContent>
-              <Accordion.ItemBody>
-                <Text fontSize="sm" color="muted">{item.a}</Text>
-              </Accordion.ItemBody>
-            </Accordion.ItemContent>
-          </Accordion.Item>
-        ))}
-      </Accordion.Root>
-
-      <Stack mt={10}>
-        <Text fontSize="sm" color="muted">
-          Still stuck? Use the Contact Support link in the footer and we'll help.
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+        <Box maxW="800px" mx="auto" px={4} py={12}>
+        <Heading size="lg" color="text" mb={2}>Frequently Asked Questions</Heading>
+        <Text color="muted" mb={8}>
+          Quick answers about searching, applying, and posting on PerchRole.
         </Text>
-      </Stack>
+
+        <Accordion.Root collapsible multiple variant="outline">
+          {FAQS.map((item, i) => (
+            <Accordion.Item key={item.q} value={`faq-${i}`}>
+              <Accordion.ItemTrigger>
+                <Span flex="1" fontWeight="600" color="text">{item.q}</Span>
+                <Accordion.ItemIndicator />
+              </Accordion.ItemTrigger>
+              <Accordion.ItemContent>
+                <Accordion.ItemBody>
+                  <Text fontSize="sm" color="muted">{item.a}</Text>
+                </Accordion.ItemBody>
+              </Accordion.ItemContent>
+            </Accordion.Item>
+          ))}
+        </Accordion.Root>
+
+        <Stack mt={10}>
+          <Text fontSize="sm" color="muted">
+            Still stuck? Use the Contact Support link in the footer and we'll help.
+          </Text>
+        </Stack>
+        </Box>
     </Box>
   );
 }
