@@ -138,64 +138,31 @@ export default function JobCard({
       : undefined,
   };
 
-  // ── Featured carousel tile: three evenly arranged zones ──────────────
-  // top: badges + age | header: logo, title, company, location, salary |
-  // bottom (pinned): meta badges + actions, so both cards line up.
+  // ── Featured carousel tile (compact) ─────────────────────────────────
+  // header: logo + [badges | age] / title / company · location
+  // middle: meta badges
+  // footer (pinned): actions left, salary right
+  // No fixed height: the tile sizes to its content and stretches to match
+  // the tallest card in the row, so footers still line up.
   if (featuredTile) {
     return (
       <Box
         {...cardFrame}
         w="100%"
         h="100%"
-        minH={{ base: "240px", md: "250px" }}
         display="flex"
         flexDirection="column"
         overflow="hidden"
-        p={{ base: 4, md: 5 }}
-        pl={{ base: 5, md: 6 }}
+        p={{ base: 3, md: 4 }}
+        pl={{ base: 4, md: 5 }}
       >
-        {/* Zone 1: status row */}
-        <Flex align="center" justify="space-between" gap={2} mb={3} flexWrap="wrap">
-          <HStack gap={2} flexWrap="wrap">
-            {job.is_featured && (
-              <Badge
-                bg="featured.edge"
-                color={{ base: "brand.contrast", _dark: "brand.900" }}
-                borderRadius="full"
-                px={3}
-                fontWeight="600"
-                textTransform="none"
-              >
-                Featured
-              </Badge>
-            )}
-            {hasMatchScore && (
-              <Badge
-                bg="brand.muted"
-                color="brand.fg"
-                borderWidth="1px"
-                borderColor="brand.border"
-                borderRadius="full"
-                px={3}
-                fontWeight="600"
-                textTransform="none"
-              >
-                {job.match_score}% match
-              </Badge>
-            )}
-          </HStack>
-          <Text fontSize="xs" color="muted" whiteSpace="nowrap">
-            {formatPostAge(job.posted_at)}
-          </Text>
-        </Flex>
-
-        {/* Zone 2: identity header */}
+        {/* Header: logo beside status line, title, company · location */}
         <Flex gap={3} align="flex-start">
           {logoUrl ? (
             <Image
               src={logoUrl}
               alt={job.company_name ?? "Company logo"}
-              boxSize="44px"
+              boxSize="36px"
               p="4px"
               bg="white"
               borderWidth="1px"
@@ -206,7 +173,7 @@ export default function JobCard({
           ) : (
             <Box
               aria-hidden="true"
-              boxSize="44px"
+              boxSize="36px"
               flexShrink={0}
               borderWidth="1px"
               borderColor="line"
@@ -215,6 +182,40 @@ export default function JobCard({
             />
           )}
           <Box minW={0} flex={1}>
+            <Flex align="center" justify="space-between" gap={2} mb={1} minH="20px">
+              <HStack gap={2} flexWrap="wrap">
+                {job.is_featured && (
+                  <Badge
+                    bg="featured.edge"
+                    color={{ base: "brand.contrast", _dark: "brand.900" }}
+                    borderRadius="full"
+                    px={2.5}
+                    fontWeight="600"
+                    textTransform="none"
+                  >
+                    Featured
+                  </Badge>
+                )}
+                {hasMatchScore && (
+                  <Badge
+                    bg="brand.muted"
+                    color="brand.fg"
+                    borderWidth="1px"
+                    borderColor="brand.border"
+                    borderRadius="full"
+                    px={2.5}
+                    fontWeight="600"
+                    textTransform="none"
+                  >
+                    {job.match_score}% match
+                  </Badge>
+                )}
+              </HStack>
+              <Text fontSize="xs" color="muted" whiteSpace="nowrap">
+                {formatPostAge(job.posted_at)}
+              </Text>
+            </Flex>
+
             {/* Internal, crawlable link: gives each job its own indexable URL */}
             <Link href={`/jobs/${job.id}`} style={{ textDecoration: "none" }}>
               <Heading
@@ -222,36 +223,31 @@ export default function JobCard({
                 fontWeight="600"
                 lineHeight="1.25"
                 color="text"
-                lineClamp={2}
+                lineClamp={{ base: 2, xl: 1 }}
+                title={job.title}
                 _hover={{ textDecoration: "underline" }}
               >
                 {job.title}
               </Heading>
             </Link>
-            <Text color="text" fontSize="sm" fontWeight="500" mt={1} lineClamp={1}>
-              {job.company_name ?? "Company"}
-            </Text>
-            <Text color="muted" fontSize="sm" lineClamp={1}>
+            <Text color="muted" fontSize="sm" mt={0.5} lineClamp={1}>
+              <Text as="span" color="text" fontWeight="500">
+                {job.company_name ?? "Company"}
+              </Text>
+              {" · "}
               {job.location ?? "Location unspecified"}
-            </Text>
-            <Text
-              mt={2}
-              fontSize="sm"
-              fontWeight="600"
-              color={salaryLabel ? "text" : "muted"}
-              css={{ fontVariantNumeric: "tabular-nums" }}
-            >
-              {salaryLabel ?? "Salary not listed"}
             </Text>
           </Box>
         </Flex>
 
-        {/* Zone 3: pinned to the bottom so badges and actions align across cards */}
-        <Box mt="auto" pt={4}>
-          <HStack gap={2} flexWrap="wrap">
-            {metaBadges}
-          </HStack>
-          <HStack mt={4} gap={3}>
+        {/* Meta badges */}
+        <HStack gap={1.5} flexWrap="wrap" mt={2.5}>
+          {metaBadges}
+        </HStack>
+
+        {/* Footer pinned to the bottom: actions left, salary right */}
+        <Flex mt="auto" pt={3} align="center" justify="space-between" gap={2} flexWrap="wrap">
+          <HStack gap={2}>
             {viewJobButton}
             {hasDetails && (
               <Button size="sm" variant="ghost" onClick={handleOpenDetails}>
@@ -259,7 +255,16 @@ export default function JobCard({
               </Button>
             )}
           </HStack>
-        </Box>
+          <Text
+            fontSize="sm"
+            fontWeight="600"
+            color={salaryLabel ? "text" : "muted"}
+            whiteSpace="nowrap"
+            css={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {salaryLabel ?? "Salary not listed"}
+          </Text>
+        </Flex>
 
         {hasDetails && (
           <Dialog.Root
