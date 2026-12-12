@@ -1,6 +1,6 @@
 // frontend/components/JobCard.tsx
 "use client";
-import { Box, Heading, Text, Badge, HStack, Button, Flex, Image, Collapsible, Wrap } from "@chakra-ui/react";
+import { Box, Heading, Text, Badge, HStack, Button, Flex, Image, Collapsible, Wrap, Dialog, Portal, CloseButton } from "@chakra-ui/react";
 import { LuChevronDown, LuLock } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
@@ -26,10 +26,17 @@ const LEVEL_LABELS: Record<string, string> = {
   senior: "Senior Level",
 };
 
-export default function JobCard({ job }: { job: Job }) {
+export default function JobCard({
+  job,
+  featuredTile = false,
+}: {
+  job: Job;
+  featuredTile?: boolean;
+}) {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const logoUrl = job.company_domain
     ? `https://www.google.com/s2/favicons?domain=${job.company_domain}&sz=64`
@@ -69,10 +76,20 @@ export default function JobCard({ job }: { job: Job }) {
     setOpen((prev) => !prev);
   };
 
+  const handleOpenDetails = () => {
+    trackListingEvent(job.id, "view");
+    setDetailsOpen(true);
+  };
+
   return (
     <Box
       bg={job.is_featured ? "featured.bg" : "surface"}
       p={{ base: 4, md: 5 }}
+      w={featuredTile ? "100%" : undefined}
+      h={featuredTile ? "100%" : undefined}
+      display={featuredTile ? "flex" : undefined}
+      flexDirection={featuredTile ? "column" : undefined}
+      overflow={featuredTile ? "hidden" : undefined}
       borderRadius="card"
       borderWidth="1px"
       borderColor="line"
@@ -99,8 +116,8 @@ export default function JobCard({ job }: { job: Job }) {
           : undefined
       }
     >
-      <Flex gap={3} align="flex-start">
-        {logoUrl && (
+      <Flex gap={3} align={featuredTile ? "stretch" : "flex-start"} flex={featuredTile ? 1 : undefined}>
+        {logoUrl ? (
           <Image
             src={logoUrl}
             alt={job.company_name ?? "Company logo"}
@@ -113,8 +130,25 @@ export default function JobCard({ job }: { job: Job }) {
             flexShrink={0}
             mt={1}
           />
-        )}
-        <Box flex={1} minW={0}>
+        ) : featuredTile ? (
+          <Box
+            aria-hidden="true"
+            boxSize="40px"
+            flexShrink={0}
+            mt={1}
+            borderWidth="1px"
+            borderColor="line"
+            borderRadius="field"
+            bg="surface"
+          />
+        ) : null}
+        <Box
+          flex={1}
+          minW={0}
+          display={featuredTile ? "flex" : undefined}
+          flexDirection={featuredTile ? "column" : undefined}
+          justifyContent={featuredTile ? "space-between" : undefined}
+        >
           {(job.is_featured || hasMatchScore) && (
             <HStack gap={2} mb={2} flexWrap="wrap">
               {job.is_featured && (
@@ -147,12 +181,12 @@ export default function JobCard({ job }: { job: Job }) {
           )}
 
           <Flex
-            direction={{ base: "column", md: "row" }}
+            direction={featuredTile ? "row" : { base: "column", md: "row" }}
             justify="space-between"
             align="flex-start"
             gap={{ base: 1, md: 4 }}
           >
-            <Box minW={0}>
+            <Box minW={0} flex={featuredTile ? 1 : undefined}>
               {/* Internal, crawlable link — this is what gives each job its own indexable URL */}
               <Link href={`/jobs/${job.id}`} style={{ textDecoration: "none" }}>
                 <Heading
@@ -173,15 +207,15 @@ export default function JobCard({ job }: { job: Job }) {
                 {job.location ?? "Location unspecified"}
               </Text>
             </Box>
-            {salaryLabel && (
+            {(salaryLabel || featuredTile) && (
               <Text
                 fontSize="sm"
                 fontWeight="600"
-                color="text"
+                color={salaryLabel ? "text" : "muted"}
                 whiteSpace="nowrap"
                 css={{ fontVariantNumeric: "tabular-nums" }}
               >
-                {salaryLabel}
+                {salaryLabel ?? "Salary not listed"}
               </Text>
             )}
           </Flex>
@@ -213,19 +247,25 @@ export default function JobCard({ job }: { job: Job }) {
               </Link>
             </Button>
             {hasDetails && (
-              <Button size="sm" variant="ghost" onClick={handleToggleDetails} aria-expanded={open}>
-                Details
-                <Box
-                  as={LuChevronDown}
-                  ml={1}
-                  transform={open ? "rotate(180deg)" : "rotate(0deg)"}
-                  transition="transform 0.15s ease"
-                />
-              </Button>
+              featuredTile ? (
+                <Button size="sm" variant="ghost" onClick={handleOpenDetails}>
+                  Details
+                </Button>
+              ) : (
+                <Button size="sm" variant="ghost" onClick={handleToggleDetails} aria-expanded={open}>
+                  Details
+                  <Box
+                    as={LuChevronDown}
+                    ml={1}
+                    transform={open ? "rotate(180deg)" : "rotate(0deg)"}
+                    transition="transform 0.15s ease"
+                  />
+                </Button>
+              )
             )}
           </HStack>
 
-          {hasDetails && (
+          {hasDetails && !featuredTile && (
             <Collapsible.Root open={open}>
               <Collapsible.Content>
                 <Box mt={4} pt={4} borderTopWidth="1px" borderColor="line">
@@ -254,6 +294,46 @@ export default function JobCard({ job }: { job: Job }) {
           )}
         </Box>
       </Flex>
+
+      {featuredTile && hasDetails && (
+        <Dialog.Root
+          open={detailsOpen}
+          onOpenChange={(event) => setDetailsOpen(event.open)}
+          placement="center"
+          scrollBehavior="inside"
+        >
+          <Portal>
+            <Dialog.Backdrop />
+            <Dialog.Positioner>
+              <Dialog.Content>
+                <Dialog.Header>
+                  <Dialog.Title>{job.title}</Dialog.Title>
+                </Dialog.Header>
+                <Dialog.CloseTrigger asChild>
+                  <CloseButton size="sm" />
+                </Dialog.CloseTrigger>
+                <Dialog.Body pb={6}>
+                  {techStack.length > 0 && (
+                    <Box mb={4}>
+                      <Text fontSize="xs" color="muted" mb={2} fontWeight="600">Tech stack</Text>
+                      <Wrap gap={2}>
+                        {techStack.map((tech) => (
+                          <Badge key={tech} variant="subtle" colorPalette="gray" textTransform="capitalize">
+                            {tech}
+                          </Badge>
+                        ))}
+                      </Wrap>
+                    </Box>
+                  )}
+                  {job.description && (
+                    <Text fontSize="sm" color="text" whiteSpace="pre-wrap">{job.description}</Text>
+                  )}
+                </Dialog.Body>
+              </Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+      )}
 
       <SignInModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
     </Box>
