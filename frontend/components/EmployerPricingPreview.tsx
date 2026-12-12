@@ -23,6 +23,8 @@ export default function EmployerPricingPreview({
       // On /pricing the page itself is the cream surface and the cards sit on it in white,
       // so the section drops its own band and border.
       bg={showComparison ? "transparent" : "surface"}
+      backgroundImage={showComparison ? "none" : "linear-gradient(to left in oklab, {colors.brand.100} 0%, {colors.surface} 78%)"}
+      _dark={{ backgroundImage: "none" }}
       borderTop={showComparison ? "none" : "1px solid"}
       borderColor="line"
       py={{ base: 8, md: showComparison ? 4 : 12 }}
