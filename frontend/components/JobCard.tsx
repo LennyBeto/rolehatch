@@ -84,7 +84,7 @@ export default function JobCard({
   return (
     <Box
       bg={job.is_featured ? "featured.bg" : "surface"}
-      p={{ base: 4, md: 5 }}
+      p={featuredTile ? { base: 3, md: 4 } : { base: 4, md: 5 }}
       w={featuredTile ? "100%" : undefined}
       h={featuredTile ? "100%" : undefined}
       display={featuredTile ? "flex" : undefined}
@@ -147,7 +147,7 @@ export default function JobCard({
           minW={0}
           display={featuredTile ? "flex" : undefined}
           flexDirection={featuredTile ? "column" : undefined}
-          justifyContent={featuredTile ? "space-between" : undefined}
+          gap={featuredTile ? 4 : undefined}
         >
           {(job.is_featured || hasMatchScore) && (
             <HStack gap={2} mb={2} flexWrap="wrap">
@@ -220,7 +220,7 @@ export default function JobCard({
             )}
           </Flex>
 
-          <HStack gap={2} mt={3} flexWrap="wrap">
+          <HStack gap={2} mt={featuredTile ? 0 : 3} flexWrap="wrap">
             {job.remote_type && <Badge colorPalette="brand" variant="subtle" textTransform="capitalize">{job.remote_type}</Badge>}
             {job.open_to_africa && <Badge colorPalette="brand" variant="subtle" textTransform="none">Open to Africa</Badge>}
             {job.visa_sponsorship && <Badge colorPalette="brand" variant="outline" textTransform="none">Visa / relocation</Badge>}
@@ -230,7 +230,7 @@ export default function JobCard({
             <Text fontSize="xs" color="muted">{formatPostAge(job.posted_at)}</Text>
           </HStack>
 
-          <HStack mt={4} gap={3}>
+          <HStack mt={featuredTile ? "auto" : 4} pt={featuredTile ? 4 : undefined} gap={3}>
             <Button asChild size="sm" colorPalette="brand">
               <Link
                 href={`/jobs/${job.id}`}
