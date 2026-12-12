@@ -14,14 +14,25 @@ const PERCH = "28px";
 export default function HomeSkeleton() {
   return (
     <Box bg="background">
-      {/* Cream top: headline, subhead, search card */}
-      <Box pt={{ base: 8, md: 16 }}>
+      {/* Forest-tinted intro, matching the live hero and ending before search. */}
+      <Box
+        backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+        _dark={{ backgroundImage: "none" }}
+        pt={{ base: 8, md: 16 }}
+        pb={{ base: 6, md: 8 }}
+      >
         <Box maxW="1200px" mx="auto" px={4}>
-          <Flex direction="column" align="flex-start" gap={3} mb={{ base: 6, md: 8 }}>
+          <Flex direction="column" align="flex-start" gap={3}>
             <Shimmer h={{ base: "26px", md: "40px" }} w={{ base: "92%", md: "560px" }} maxW="100%" />
             <Shimmer h={{ base: "26px", md: "40px" }} w={{ base: "64%", md: "360px" }} maxW="100%" />
             <Shimmer h="16px" w={{ base: "85%", md: "440px" }} maxW="100%" mt={2} />
           </Flex>
+        </Box>
+      </Box>
+
+      {/* Search card remains on the neutral page background. */}
+      <Box bg="background">
+        <Box maxW="1200px" mx="auto" px={4}>
           <Box
             position="relative"
             zIndex={1}
@@ -43,7 +54,7 @@ export default function HomeSkeleton() {
       </Box>
 
       {/* Forest-green ledge: chips row, then the two CTA pills */}
-      <Box bg="band.bg" mt={`-${PERCH}`} pt={`calc(${PERCH} + 1.5rem)`} pb={{ base: 6, md: 8 }}>
+      <Box bg="band.bg" mt={`-${PERCH}`} pt={`calc(${PERCH} + 1.5rem)`} pb={{ base: 7, md: 9 }}>
         <Box maxW="1200px" mx="auto" px={4}>
           <Flex gap={2} overflow="hidden">
             {CHIP_WIDTHS.map((w, i) => (
