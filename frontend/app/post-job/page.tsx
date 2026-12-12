@@ -119,152 +119,166 @@ export default function PostJobPage() {
   if (loading || !user) return null;
 
   return (
-    <Box maxW="600px" mx="auto" py={{ base: 8, md: 12 }} px={4}>
-      <Heading size="lg" color="text" mb={1}>Post a Job</Heading>
-      <Text color="muted" mb={6}>
-        Free to post. Sign in with your company email — your listing is tied to its domain,
-        so personal addresses (Gmail, Outlook, Yahoo, etc.) can't post.
-      </Text>
-
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
       <Box
-        bg="surface"
-        border="1px solid"
-        borderColor="line"
-        borderRadius="xl"
-        boxShadow="0 4px 20px rgba(0,0,0,0.06)"
-        p={{ base: 4, md: 6 }}
+        pt={{ base: 8, md: 12 }}
+        pb={6}
       >
-        <Box as="form" onSubmit={handleSubmit}>
-          <Stack gap={5}>
-            <Box as="label" display="block">
-              <Text {...labelStyle}>Company name</Text>
-              <Input
-                placeholder="Company name"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                required
-                size="lg"
-                {...fieldStyle}
-              />
-            </Box>
+        <Box maxW="600px" mx="auto" px={4}>
+          <Heading size="lg" color="text" mb={1}>Post a Job</Heading>
+          <Text color="muted">
+            Free to post. Sign in with your company email — your listing is tied to its domain,
+            so personal addresses (Gmail, Outlook, Yahoo, etc.) can't post.
+          </Text>
+        </Box>
+      </Box>
 
-            <Box as="label" display="block">
-              <Text {...labelStyle}>Job title</Text>
-              <Input
-                placeholder="Job title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                size="lg"
-                {...fieldStyle}
-              />
-            </Box>
-
-            <Box as="label" display="block">
-              <Text {...labelStyle}>Location</Text>
-              <Input
-                placeholder="Location (e.g. San Francisco, CA)"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                size="lg"
-                {...fieldStyle}
-              />
-            </Box>
-
-            <Select.Root
-              collection={REMOTE_TYPES}
-              value={remoteType}
-              onValueChange={(e) => setRemoteType(e.value)}
-              size="lg"
-            >
-              <Select.Label {...labelStyle}>Work environment</Select.Label>
-              <Select.Control>
-                <Select.Trigger {...fieldStyle}>
-                  <Select.ValueText placeholder="Work environment" />
-                  <Select.IndicatorGroup>
-                    <Select.Indicator><LuChevronDown /></Select.Indicator>
-                  </Select.IndicatorGroup>
-                </Select.Trigger>
-              </Select.Control>
-              <Portal>
-                <Select.Positioner>
-                  <Select.Content>
-                    {REMOTE_TYPES.items.map((item) => (
-                      <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select.Positioner>
-              </Portal>
-            </Select.Root>
-
-            <Select.Root
-              collection={COMMITMENTS}
-              value={commitment}
-              onValueChange={(e) => setCommitment(e.value)}
-              size="lg"
-            >
-              <Select.Label {...labelStyle}>Commitment type</Select.Label>
-              <Select.Control>
-                <Select.Trigger {...fieldStyle}>
-                  <Select.ValueText placeholder="Commitment type" />
-                  <Select.IndicatorGroup>
-                    <Select.Indicator><LuChevronDown /></Select.Indicator>
-                  </Select.IndicatorGroup>
-                </Select.Trigger>
-              </Select.Control>
-              <Portal>
-                <Select.Positioner>
-                  <Select.Content>
-                    {COMMITMENTS.items.map((item) => (
-                      <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select.Positioner>
-              </Portal>
-            </Select.Root>
-
-            <Stack direction="row" gap={3}>
-              <Box as="label" display="block" flex={1} minW={0}>
-                <Text {...labelStyle}>Min salary</Text>
+      <Box maxW="600px" mx="auto" px={4} pb={{ base: 8, md: 12 }}>
+        <Box
+          bg="surface"
+          border="1px solid"
+          borderColor="line"
+          borderRadius="xl"
+          boxShadow="0 4px 20px rgba(0,0,0,0.06)"
+          p={{ base: 4, md: 6 }}
+        >
+          <Box as="form" onSubmit={handleSubmit}>
+            <Stack gap={5}>
+              <Box as="label" display="block">
+                <Text {...labelStyle}>Company name</Text>
                 <Input
-                  placeholder="Min salary ($k)"
-                  type="number"
-                  value={salaryMin}
-                  onChange={(e) => setSalaryMin(e.target.value)}
+                  placeholder="Company name"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  required
                   size="lg"
                   {...fieldStyle}
                 />
               </Box>
-              <Box as="label" display="block" flex={1} minW={0}>
-                <Text {...labelStyle}>Max salary</Text>
+
+              <Box as="label" display="block">
+                <Text {...labelStyle}>Job title</Text>
                 <Input
-                  placeholder="Max salary ($k)"
-                  type="number"
-                  value={salaryMax}
-                  onChange={(e) => setSalaryMax(e.target.value)}
+                  placeholder="Job title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
                   size="lg"
                   {...fieldStyle}
                 />
               </Box>
+
+              <Box as="label" display="block">
+                <Text {...labelStyle}>Location</Text>
+                <Input
+                  placeholder="Location (e.g. San Francisco, CA)"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  size="lg"
+                  {...fieldStyle}
+                />
+              </Box>
+
+              <Select.Root
+                collection={REMOTE_TYPES}
+                value={remoteType}
+                onValueChange={(e) => setRemoteType(e.value)}
+                size="lg"
+              >
+                <Select.Label {...labelStyle}>Work environment</Select.Label>
+                <Select.Control>
+                  <Select.Trigger {...fieldStyle}>
+                    <Select.ValueText placeholder="Work environment" />
+                    <Select.IndicatorGroup>
+                      <Select.Indicator><LuChevronDown /></Select.Indicator>
+                    </Select.IndicatorGroup>
+                  </Select.Trigger>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner>
+                    <Select.Content>
+                      {REMOTE_TYPES.items.map((item) => (
+                        <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+
+              <Select.Root
+                collection={COMMITMENTS}
+                value={commitment}
+                onValueChange={(e) => setCommitment(e.value)}
+                size="lg"
+              >
+                <Select.Label {...labelStyle}>Commitment type</Select.Label>
+                <Select.Control>
+                  <Select.Trigger {...fieldStyle}>
+                    <Select.ValueText placeholder="Commitment type" />
+                    <Select.IndicatorGroup>
+                      <Select.Indicator><LuChevronDown /></Select.Indicator>
+                    </Select.IndicatorGroup>
+                  </Select.Trigger>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner>
+                    <Select.Content>
+                      {COMMITMENTS.items.map((item) => (
+                        <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+
+              <Stack direction="row" gap={3}>
+                <Box as="label" display="block" flex={1} minW={0}>
+                  <Text {...labelStyle}>Min salary</Text>
+                  <Input
+                    placeholder="Min salary ($k)"
+                    type="number"
+                    value={salaryMin}
+                    onChange={(e) => setSalaryMin(e.target.value)}
+                    size="lg"
+                    {...fieldStyle}
+                  />
+                </Box>
+                <Box as="label" display="block" flex={1} minW={0}>
+                  <Text {...labelStyle}>Max salary</Text>
+                  <Input
+                    placeholder="Max salary ($k)"
+                    type="number"
+                    value={salaryMax}
+                    onChange={(e) => setSalaryMax(e.target.value)}
+                    size="lg"
+                    {...fieldStyle}
+                  />
+                </Box>
+              </Stack>
+
+              <Box as="label" display="block">
+                <Text {...labelStyle}>Application URL</Text>
+                <Input
+                  placeholder="Application URL (where candidates apply)"
+                  type="url"
+                  value={applyUrl}
+                  onChange={(e) => setApplyUrl(e.target.value)}
+                  required
+                  size="lg"
+                  {...fieldStyle}
+                />
+              </Box>
+
+              <Button type="submit" colorPalette="brand" size="lg" loading={submitting}>
+                Post Job — Free
+              </Button>
             </Stack>
-
-            <Box as="label" display="block">
-              <Text {...labelStyle}>Application URL</Text>
-              <Input
-                placeholder="Application URL (where candidates apply)"
-                type="url"
-                value={applyUrl}
-                onChange={(e) => setApplyUrl(e.target.value)}
-                required
-                size="lg"
-                {...fieldStyle}
-              />
-            </Box>
-
-            <Button type="submit" colorPalette="brand" size="lg" loading={submitting}>
-              Post Job — Free
-            </Button>
-          </Stack>
+          </Box>
         </Box>
       </Box>
     </Box>
