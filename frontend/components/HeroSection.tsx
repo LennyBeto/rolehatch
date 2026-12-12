@@ -72,8 +72,13 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
 
   return (
     <Box>
-      {/* Cream top: headline, subhead and the search card */}
-      <Box bg="background" pt={{ base: 8, md: 16 }}>
+      {/* Forest-tinted intro fades left to right, ending before the search card. */}
+      <Box
+        backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+        _dark={{ backgroundImage: "none" }}
+        pt={{ base: 8, md: 16 }}
+        pb={{ base: 6, md: 8 }}
+      >
         <Box maxW="1200px" mx="auto" px={4}>
           <Heading
             as="h1"
@@ -91,13 +96,17 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
             color="muted"
             fontSize={{ base: "md", md: "lg" }}
             maxW="52ch"
-            mb={{ base: 6, md: 8 }}
             {...riseIn(60)}
           >
             PerchRole pulls listings straight from company career pages — no reposts,
             no stale ads. Free for job seekers, always.
           </Text>
+        </Box>
+      </Box>
 
+      {/* Search card remains on the neutral page background. */}
+      <Box bg="background">
+        <Box maxW="1200px" mx="auto" px={4}>
           <Box
             as="form"
             role="search"
@@ -185,13 +194,14 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
         </Box>
       </Box>
 
-      {/* Forest-green ledge: the card above overlaps its top edge by PERCH */}
+      {/* Forest-green ledge: the card above overlaps its top edge by PERCH.
+          Solid, full-strength green so the cream text on it always has strong contrast. */}
       <Box
         bg="band.bg"
         color="band.fg"
         mt={`-${PERCH}`}
         pt={`calc(${PERCH} + 1.5rem)`}
-        pb={{ base: 6, md: 8 }}
+        pb={{ base: 7, md: 9 }}
       >
         <Box maxW="1200px" mx="auto" px={4}>
           {children}
@@ -234,6 +244,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
           </HStack>
         </Box>
       </Box>
+
     </Box>
   );
 }
