@@ -99,52 +99,59 @@ function SectionBlock({ s }: { s: Section }) {
 
 export default function CookiePolicyPage() {
   return (
-    <Box maxW="800px" mx="auto" px={4} py={12}>
-      <Heading size="lg" color="text" mb={2}>Cookie Policy</Heading>
-      <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+        <Box maxW="800px" mx="auto" px={4} py={12}>
+        <Heading size="lg" color="text" mb={2}>Cookie Policy</Heading>
+        <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
 
-      <Stack gap={6} color="text">
-        {BEFORE_TABLE.map((s) => <SectionBlock key={s.title} s={s} />)}
+        <Stack gap={6} color="text">
+          {BEFORE_TABLE.map((s) => <SectionBlock key={s.title} s={s} />)}
 
-        <Box>
-          <Heading size="sm" mb={2}>3. What we use</Heading>
-          <Table.ScrollArea borderWidth="1px" borderColor="line" borderRadius="md" maxW="100%">
-            <Table.Root size="sm" variant="line" minW="640px">
-              <Table.Header>
-                <Table.Row bg="surface">
-                  {["Name", "Type", "Stored in", "Purpose", "Duration"].map((h) => (
-                    <Table.ColumnHeader key={h} color="text">{h}</Table.ColumnHeader>
-                  ))}
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {ITEMS.map((item) => (
-                  <Table.Row key={item.name} bg="surface">
-                    <Table.Cell color="text" fontWeight="600">{item.name}</Table.Cell>
-                    <Table.Cell color="text">{item.type}</Table.Cell>
-                    <Table.Cell color="text">{item.where}</Table.Cell>
-                    <Table.Cell color="text">{item.purpose}</Table.Cell>
-                    <Table.Cell color="text">{item.duration}</Table.Cell>
+          <Box>
+            <Heading size="sm" mb={2}>3. What we use</Heading>
+            <Table.ScrollArea borderWidth="1px" borderColor="line" borderRadius="md" maxW="100%">
+              <Table.Root size="sm" variant="line" minW="640px">
+                <Table.Header>
+                  <Table.Row bg="surface">
+                    {["Name", "Type", "Stored in", "Purpose", "Duration"].map((h) => (
+                      <Table.ColumnHeader key={h} color="text">{h}</Table.ColumnHeader>
+                    ))}
                   </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-        </Box>
+                </Table.Header>
+                <Table.Body>
+                  {ITEMS.map((item) => (
+                    <Table.Row key={item.name} bg="surface">
+                      <Table.Cell color="text" fontWeight="600">{item.name}</Table.Cell>
+                      <Table.Cell color="text">{item.type}</Table.Cell>
+                      <Table.Cell color="text">{item.where}</Table.Cell>
+                      <Table.Cell color="text">{item.purpose}</Table.Cell>
+                      <Table.Cell color="text">{item.duration}</Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table.Root>
+            </Table.ScrollArea>
+          </Box>
 
-        {AFTER_TABLE.map((s) => <SectionBlock key={s.title} s={s} />)}
+          {AFTER_TABLE.map((s) => <SectionBlock key={s.title} s={s} />)}
 
-        <Box>
-          <Heading size="sm" mb={2}>7. Changes and contact</Heading>
-          <Text fontSize="sm" lineHeight="1.7">
-            We will update this page, and its date, when our use of cookies changes. See our{" "}
-            <ChakraLink {...linkProps}><NextLink href="/privacy">Privacy Policy</NextLink></ChakraLink>{" "}
-            for how we handle personal data, or reach us through our{" "}
-            <ChakraLink {...linkProps}><NextLink href="/contact">Contact Support</NextLink></ChakraLink>{" "}
-            page.
-          </Text>
+          <Box>
+            <Heading size="sm" mb={2}>7. Changes and contact</Heading>
+            <Text fontSize="sm" lineHeight="1.7">
+              We will update this page, and its date, when our use of cookies changes. See our{" "}
+              <ChakraLink {...linkProps}><NextLink href="/privacy">Privacy Policy</NextLink></ChakraLink>{" "}
+              for how we handle personal data, or reach us through our{" "}
+              <ChakraLink {...linkProps}><NextLink href="/contact">Contact Support</NextLink></ChakraLink>{" "}
+              page.
+            </Text>
+          </Box>
+        </Stack>
         </Box>
-      </Stack>
     </Box>
   );
 }
