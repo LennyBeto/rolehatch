@@ -117,9 +117,10 @@ export default function JobList() {
     if (!scroller || !firstCard) return;
 
     const gap = Number.parseFloat(getComputedStyle(scroller).columnGap) || 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scroller.scrollBy({
       left: direction * (firstCard.getBoundingClientRect().width + gap),
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
     });
   };
 
@@ -215,6 +216,7 @@ export default function JobList() {
   const featured = data.jobs.filter((j) => j.is_featured);
   const regular = data.jobs.filter((j) => !j.is_featured);
   const visibleJobs = user ? data.jobs : data.jobs.slice(0, SIGNED_OUT_PREVIEW_COUNT);
+  const multipleFeatured = featured.length > 1;
 
   return (
     <Stack gap={6}>
@@ -228,6 +230,7 @@ export default function JobList() {
           <Flex
             ref={featuredScrollerRef}
             gap={4}
+            align="stretch"
             overflowX="auto"
             overflowY="hidden"
             pb={2}
@@ -235,26 +238,33 @@ export default function JobList() {
             tabIndex={0}
             role="group"
             aria-label="Featured roles"
+            css={{
+              overscrollBehaviorX: "contain",
+              scrollbarWidth: "thin",
+              scrollbarColor: "var(--chakra-colors-brand-400) transparent",
+            }}
             _focusVisible={{ outline: "2px solid", outlineColor: "brand.focusRing", outlineOffset: "2px" }}
           >
             {featured.map((job) => (
               <Box
                 key={job.id}
+                display="flex"
                 flex="0 0 auto"
+                minW={0}
+                // Phones/tablet: ~1 card with the next one peeking.
+                // lg and up: exactly 2 cards per view (16px gap = gap={4}).
                 w={{
-                  base: "min(88vw, 360px)",
-                  lg: "min(88vw, 520px)",
-                  xl: featured.length > 1 ? "calc((100% - 16px) / 2)" : "min(100%, 520px)",
+                  base: multipleFeatured ? "85%" : "100%",
+                  sm: multipleFeatured ? "min(85%, 420px)" : "min(100%, 520px)",
+                  lg: multipleFeatured ? "calc((100% - 16px) / 2)" : "min(100%, 520px)",
                 }}
-                aspectRatio={{ base: "1.25", md: "1.4", xl: "1.5" }}
-                minH={{ base: "280px", xl: "300px" }}
                 scrollSnapAlign="start"
               >
                 <JobCard job={job} featuredTile />
               </Box>
             ))}
           </Flex>
-          {featured.length > 1 && (
+          {multipleFeatured && (
             <HStack
               gap={2}
               mt={3}
