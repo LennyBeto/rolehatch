@@ -113,41 +113,48 @@ const SECTIONS: Section[] = [
 
 export default function TermsOfServicePage() {
   return (
-    <Box maxW="800px" mx="auto" px={4} py={12}>
-      <Heading size="lg" color="text" mb={2}>Terms of Service</Heading>
-      <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+        <Box maxW="800px" mx="auto" px={4} py={12}>
+        <Heading size="lg" color="text" mb={2}>Terms of Service</Heading>
+        <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
 
-      <Stack gap={6} color="text">
-        {SECTIONS.map((s) => (
-          <Box key={s.title}>
-            <Heading size="sm" mb={2}>{s.title}</Heading>
-            {s.body?.map((p) => (
-              <Text key={p} fontSize="sm" lineHeight="1.7" mb={2}>{p}</Text>
-            ))}
-            {s.items && (
-              <List.Root fontSize="sm" lineHeight="1.7" gap={1} ps={4}>
-                {s.items.map((i) => <List.Item key={i}>{i}</List.Item>)}
-              </List.Root>
-            )}
+        <Stack gap={6} color="text">
+          {SECTIONS.map((s) => (
+            <Box key={s.title}>
+              <Heading size="sm" mb={2}>{s.title}</Heading>
+              {s.body?.map((p) => (
+                <Text key={p} fontSize="sm" lineHeight="1.7" mb={2}>{p}</Text>
+              ))}
+              {s.items && (
+                <List.Root fontSize="sm" lineHeight="1.7" gap={1} ps={4}>
+                  {s.items.map((i) => <List.Item key={i}>{i}</List.Item>)}
+                </List.Root>
+              )}
+            </Box>
+          ))}
+
+          <Box>
+            <Heading size="sm" mb={2}>16. Contact</Heading>
+            <Text fontSize="sm" lineHeight="1.7">
+              Questions about these terms? Reach us through our{" "}
+              <ChakraLink
+                asChild
+                color="brand.fg"
+                textDecoration="underline"
+                _focusVisible={{ outline: "2px solid", outlineColor: "brand.fg", outlineOffset: "2px", borderRadius: "sm" }}
+              >
+                <NextLink href="/contact">Contact Support</NextLink>
+              </ChakraLink>{" "}
+              page.
+            </Text>
           </Box>
-        ))}
-
-        <Box>
-          <Heading size="sm" mb={2}>16. Contact</Heading>
-          <Text fontSize="sm" lineHeight="1.7">
-            Questions about these terms? Reach us through our{" "}
-            <ChakraLink
-              asChild
-              color="brand.fg"
-              textDecoration="underline"
-              _focusVisible={{ outline: "2px solid", outlineColor: "brand.fg", outlineOffset: "2px", borderRadius: "sm" }}
-            >
-              <NextLink href="/contact">Contact Support</NextLink>
-            </ChakraLink>{" "}
-            page.
-          </Text>
+        </Stack>
         </Box>
-      </Stack>
     </Box>
   );
 }
