@@ -179,139 +179,146 @@ export default function ApplicantDashboard() {
   if (loading || !user) return null;
 
   return (
-    <Box maxW="800px" mx="auto" mt={12} px={4} pb={16}>
-      <Heading size="lg" mb={1}>My Dashboard</Heading>
-      <Text color="muted" mb={6}>Track the roles you've saved, applied to, or hidden.</Text>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+        <Box maxW="800px" mx="auto" mt={12} px={4} pb={16}>
+        <Heading size="lg" mb={1}>My Dashboard</Heading>
+        <Text color="muted" mb={6}>Track the roles you've saved, applied to, or hidden.</Text>
 
-      {!profileLoading && (
-        <>
-          <ApplicantProfileCard
-            fullName={fullName}
-            expertise={expertise}
-            avatarId={avatarId}
-            avatarUrl={avatarUrl}
-            summary={profileSummary} // NEW (summary)
-            onFullNameChange={setFullName}
-            onExpertiseChange={setExpertise}
-            onAvatarChange={setAvatarId}
-            onAvatarUrlChange={setAvatarUrl}
-            onSaved={loadProfile}
-            onEditingChange={setProfileEditing} // NEW (collapse)
-          />
+        {!profileLoading && (
+          <>
+            <ApplicantProfileCard
+              fullName={fullName}
+              expertise={expertise}
+              avatarId={avatarId}
+              avatarUrl={avatarUrl}
+              summary={profileSummary} // NEW (summary)
+              onFullNameChange={setFullName}
+              onExpertiseChange={setExpertise}
+              onAvatarChange={setAvatarId}
+              onAvatarUrlChange={setAvatarUrl}
+              onSaved={loadProfile}
+              onEditingChange={setProfileEditing} // NEW (collapse)
+            />
 
-          <CVUploadSection
-            cvFilename={cvFilename}
-            hasMatchScore={hasMatchScore}
-            onCvUploaded={setCvFilename}
-            onMatchScoreUpdated={setHasMatchScore}
-          />
+            <CVUploadSection
+              cvFilename={cvFilename}
+              hasMatchScore={hasMatchScore}
+              onCvUploaded={setCvFilename}
+              onMatchScoreUpdated={setHasMatchScore}
+            />
 
-          {/* NEW (ATS paywall): 1 free lifetime scan, then $3.99 for 3 more. Suspense is required because
-              the card reads ?reference= (Paystack return) via useSearchParams */}
-          <Box mb={6}>
-            <Suspense fallback={null}>
-              <ATSScanCard />
-            </Suspense>
-          </Box>
-
-          {/* ATS-friendly CV templates (PDF / Google Doc → template) */}
-          <Box mb={6}>
-            <CVBuilderCard />
-          </Box>
-
-          {/* ATS-friendly cover letter templates */}
-          <Box mb={6}>
-            <CoverLetterBuilderCard />
-          </Box>
-
-          {/* headline + 30-50 word professional summary (typed or generated from CV) */}
-          <ApplicantSummaryCard
-            fullName={fullName}
-            expertise={expertise[0] ?? ""}
-            avatarUrl={avatarUrl}
-            cvFilename={cvFilename}
-            onSummarySaved={handleSummarySaved}         // CHANGED (collapse)
-            hidden={summaryCollapsed}                   // NEW (collapse)
-            onEditStart={() => setSummaryMerged(false)} // NEW (collapse)
-          />
-
-          {/* remove CV / reset profile details. loadProfile re-fetches and remounts the cards above with fresh data */}
-          <ProfileManagementCard cvFilename={cvFilename} onChanged={loadProfile} />
-        </>
-      )}
-
-      <HStack gap={2} mb={6}>
-        {TABS.map((tab) => (
-          <Button
-            key={tab.key}
-            size="sm"
-            variant={activeTab === tab.key ? "solid" : "outline"}
-            colorPalette="brand"
-            onClick={() => setActiveTab(tab.key)}
-          >
-            {tab.label} ({entries.filter((e) => e.status === tab.key).length})
-          </Button>
-        ))}
-      </HStack>
-
-      {fetching ? (
-        <Center py={16}><Spinner color="brand.500" /></Center>
-      ) : visibleEntries.length === 0 ? (
-        <Text color="muted">Nothing here yet.</Text>
-      ) : (
-        <Stack gap={3}>
-          {visibleEntries.map((entry) => (
-            <Box key={entry.id} p={4} bg="surface" border="1px solid {colors.line}" borderRadius="md">
-              <HStack justify="space-between" align="flex-start">
-                <Box>
-                  <Text fontWeight="600">{entry.job?.title ?? "Job no longer available"}</Text>
-                  <Text fontSize="sm" color="muted">
-                    {entry.job?.company_name ?? "Unknown company"}
-                    {entry.job?.location ? ` · ${entry.job.location}` : ""}
-                  </Text>
-                  {entry.job?.remote_type && (
-                    <Badge colorPalette="brand" variant="subtle" mt={1} textTransform="capitalize">
-                      {entry.job.remote_type}
-                    </Badge>
-                  )}
-                  {/* NEW: countdown until the hidden job is auto-deleted */}
-                  {activeTab === "hidden" && hiddenRemovalNote(entry.hidden_at) && (
-                    <Text fontSize="xs" color="muted" mt={1}>{hiddenRemovalNote(entry.hidden_at)}</Text>
-                  )}
-                </Box>
-                {entry.job?.source_url && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorPalette="brand"
-                    onClick={() => window.open(entry.job!.source_url, "_blank", "noopener,noreferrer")}
-                  >
-                    View
-                  </Button>
-                )}
-              </HStack>
-
-              <HStack mt={3} gap={2}>
-                {activeTab !== "saved" && (
-                  <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "saved")}>
-                    Move to Saved
-                  </Button>
-                )}
-                {activeTab !== "applied" && (
-                  <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "applied")}>
-                    Mark Applied
-                  </Button>
-                )}
-                {activeTab !== "hidden" && (
-                  <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "hidden")}>
-                    Hide
-                  </Button>
-                )}
-              </HStack>
+            {/* NEW (ATS paywall): 1 free lifetime scan, then $3.99 for 3 more. Suspense is required because
+                the card reads ?reference= (Paystack return) via useSearchParams */}
+            <Box mb={6}>
+              <Suspense fallback={null}>
+                <ATSScanCard />
+              </Suspense>
             </Box>
+
+            {/* ATS-friendly CV templates (PDF / Google Doc → template) */}
+            <Box mb={6}>
+              <CVBuilderCard />
+            </Box>
+
+            {/* ATS-friendly cover letter templates */}
+            <Box mb={6}>
+              <CoverLetterBuilderCard />
+            </Box>
+
+            {/* headline + 30-50 word professional summary (typed or generated from CV) */}
+            <ApplicantSummaryCard
+              fullName={fullName}
+              expertise={expertise[0] ?? ""}
+              avatarUrl={avatarUrl}
+              cvFilename={cvFilename}
+              onSummarySaved={handleSummarySaved}         // CHANGED (collapse)
+              hidden={summaryCollapsed}                   // NEW (collapse)
+              onEditStart={() => setSummaryMerged(false)} // NEW (collapse)
+            />
+
+            {/* remove CV / reset profile details. loadProfile re-fetches and remounts the cards above with fresh data */}
+            <ProfileManagementCard cvFilename={cvFilename} onChanged={loadProfile} />
+          </>
+        )}
+
+        <HStack gap={2} mb={6}>
+          {TABS.map((tab) => (
+            <Button
+              key={tab.key}
+              size="sm"
+              variant={activeTab === tab.key ? "solid" : "outline"}
+              colorPalette="brand"
+              onClick={() => setActiveTab(tab.key)}
+            >
+              {tab.label} ({entries.filter((e) => e.status === tab.key).length})
+            </Button>
           ))}
-        </Stack>
-      )}
+        </HStack>
+
+        {fetching ? (
+          <Center py={16}><Spinner color="brand.500" /></Center>
+        ) : visibleEntries.length === 0 ? (
+          <Text color="muted">Nothing here yet.</Text>
+        ) : (
+          <Stack gap={3}>
+            {visibleEntries.map((entry) => (
+              <Box key={entry.id} p={4} bg="surface" border="1px solid {colors.line}" borderRadius="md">
+                <HStack justify="space-between" align="flex-start">
+                  <Box>
+                    <Text fontWeight="600">{entry.job?.title ?? "Job no longer available"}</Text>
+                    <Text fontSize="sm" color="muted">
+                      {entry.job?.company_name ?? "Unknown company"}
+                      {entry.job?.location ? ` · ${entry.job.location}` : ""}
+                    </Text>
+                    {entry.job?.remote_type && (
+                      <Badge colorPalette="brand" variant="subtle" mt={1} textTransform="capitalize">
+                        {entry.job.remote_type}
+                      </Badge>
+                    )}
+                    {/* NEW: countdown until the hidden job is auto-deleted */}
+                    {activeTab === "hidden" && hiddenRemovalNote(entry.hidden_at) && (
+                      <Text fontSize="xs" color="muted" mt={1}>{hiddenRemovalNote(entry.hidden_at)}</Text>
+                    )}
+                  </Box>
+                  {entry.job?.source_url && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      colorPalette="brand"
+                      onClick={() => window.open(entry.job!.source_url, "_blank", "noopener,noreferrer")}
+                    >
+                      View
+                    </Button>
+                  )}
+                </HStack>
+
+                <HStack mt={3} gap={2}>
+                  {activeTab !== "saved" && (
+                    <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "saved")}>
+                      Move to Saved
+                    </Button>
+                  )}
+                  {activeTab !== "applied" && (
+                    <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "applied")}>
+                      Mark Applied
+                    </Button>
+                  )}
+                  {activeTab !== "hidden" && (
+                    <Button size="xs" variant="ghost" onClick={() => handleStatusChange(entry.job_id, "hidden")}>
+                      Hide
+                    </Button>
+                  )}
+                </HStack>
+              </Box>
+            ))}
+          </Stack>
+        )}
+        </Box>
     </Box>
   );
 }
