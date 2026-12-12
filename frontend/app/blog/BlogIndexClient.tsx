@@ -11,11 +11,23 @@ export default function BlogIndexClient() {
   );
 
   return (
-    <Box bg="background" minH="100vh">
-      <Box maxW="1000px" mx="auto" px={4} py={12}>
-        <Heading size="lg" color="text" mb={2}>PerchRole Blog</Heading>
-        <Text color="muted" mb={10}>Notes on job search, hiring, and how PerchRole works.</Text>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      minH="100vh"
+    >
+      <Box
+        pt={12}
+        pb={10}
+      >
+        <Box maxW="1000px" mx="auto" px={4}>
+          <Heading size="lg" color="text" mb={2}>PerchRole Blog</Heading>
+          <Text color="muted">Notes on job search, hiring, and how PerchRole works.</Text>
+        </Box>
+      </Box>
 
+      <Box maxW="1000px" mx="auto" px={4} pb={12}>
         <SimpleGrid columns={{ base: 1, md: 2 }} gap={6}>
           {posts.map((post) => (
             <ChakraLink
