@@ -90,7 +90,13 @@ const structuredData = [
 export default function PricingPage() {
   return (
     // No minH: a full-viewport height left a blank band between the CTA and the footer
-    <Box bg="background" pt={{ base: 8, md: 12 }} pb={{ base: 10, md: 14 }}>
+    <Box
+      bg="background"
+      backgroundImage="linear-gradient(to left in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
+      _dark={{ backgroundImage: "none" }}
+      pt={{ base: 8, md: 12 }}
+      pb={{ base: 10, md: 14 }}
+    >
       {structuredData.map((data, i) => (
         <JsonLd key={i} data={data} />
       ))}
