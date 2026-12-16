@@ -53,7 +53,7 @@ export default function CoverLetterBuilder() {
   const [data, setData] = useState<CoverLetterData>(EMPTY_COVER_LETTER);
   const [hydrated, setHydrated] = useState(false);
 
-  // NEW (docs paywall): 1 free download, then $3.99 unlocks 5 more cover letters (and 5 CVs)
+  // NEW (docs paywall): 1 free download, then $3.99 unlocks 3 more cover letters (and 3 CVs)
   const { run, paywall, working, remaining } = useDocDownload("cover_letter");
 
   useEffect(() => {
