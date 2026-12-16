@@ -13,7 +13,7 @@ from app.models.doc_builder import DocBuilderQuota, DocBuilderConsumption, DocBu
 logger = logging.getLogger("perchrole.docs")
 
 PACK_PRICE_USD = 3.99
-PACK_DOWNLOADS_EACH = 5
+PACK_DOWNLOADS_EACH = 3
 REFERENCE_PREFIX = "DOC"             # the wallet's shared Paystack webhook routes on this prefix
 REFUND_WINDOW = timedelta(minutes=5)
 
