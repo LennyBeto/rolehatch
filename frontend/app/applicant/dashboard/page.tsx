@@ -292,6 +292,19 @@ export default function ApplicantDashboard() {
                 {expertise[0] && (
                   <Text color="brand.fg" fontWeight="500" mt={1}>{expertiseLabel(expertise[0])}</Text>
                 )}
+                {profileSummary.trim() && (
+                  <Text
+                    mt={2}
+                    maxW="650px"
+                    color="muted"
+                    fontSize="sm"
+                    lineHeight="1.7"
+                    textAlign={{ base: "center", md: "left" }}
+                    whiteSpace="pre-wrap"
+                  >
+                    {profileSummary.trim()}
+                  </Text>
+                )}
               </>
             ) : (
               <>
