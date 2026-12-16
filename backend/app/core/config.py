@@ -152,7 +152,7 @@ class Settings(BaseSettings):
     docs_pack_price_kes: int = Field(
         default=520,
         gt=0,
-        description="KES price of the CV-template + cover-letter download pack (~$3.99 = 5 downloads "
+        description="KES price of the CV-template + cover-letter download pack (~$3.99 = 3 downloads "
         "of each) — update when the exchange rate moves",
         alias="DOCS_PACK_PRICE_KES",
     )
