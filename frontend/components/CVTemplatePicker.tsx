@@ -93,7 +93,7 @@ export default function CVTemplatePicker() {
   const [cv, setCv] = useState<CVData | null>(null);
   const [parsing, setParsing] = useState(false);
 
-  // NEW (docs paywall): 1 free download, then $3.99 unlocks 5 more CVs (and 5 cover letters)
+  // NEW (docs paywall): 1 free download, then $3.99 unlocks 3 more CVs (and 3 cover letters)
   const { run, paywall, working, remaining } = useDocDownload("cv");
 
   // Raw text for the section boxes — kept separately so blank lines and trailing
