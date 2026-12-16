@@ -19,6 +19,7 @@ type Props = {
   onSummarySaved?: (summary: string) => void; // NEW (summary sync): lets the dashboard update My Profile
   hidden?: boolean;          // NEW (collapse): collapsed into My Profile
   onEditStart?: () => void;  // NEW (collapse): user clicked "Edit summary"
+  embedded?: boolean;        // NEW (merge): rendered inside the My Profile card (no outer card chrome)
 };
 
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
@@ -33,6 +34,7 @@ export default function ApplicantSummaryCard({
   onSummarySaved, // NEW (summary sync)
   hidden = false, // NEW (collapse)
   onEditStart,    // NEW (collapse)
+  embedded = false, // NEW (merge)
 }: Props) {
   const [detail, setDetail] = useState<ApplicantSummary | null>(null);
   const [loaded, setLoaded] = useState(false); // NEW: avoids flashing the textbox before the summary has loaded
@@ -143,74 +145,113 @@ export default function ApplicantSummaryCard({
 
   if (hidden) return null; // NEW (collapse): all hooks have already run above
 
+  const cvBadges = (detail?.cv_filename || detail?.summary_source === "cv") && (
+    <HStack mt={embedded ? 0 : 1} mb={embedded ? 3 : 0} gap={2} flexWrap="wrap">
+      {detail?.cv_filename && (
+        <Badge variant="subtle" colorPalette="brand">CV: {detail.cv_filename}</Badge>
+      )}
+      {detail?.summary_source === "cv" && <Badge variant="outline">Generated from CV</Badge>}
+    </HStack>
+  );
+
+  const content = !loaded ? (
+    <Text fontSize="sm" color="muted">Loading…</Text>
+  ) : showEditor ? (
+    <>
+      <Textarea
+        placeholder={`Professional summary (${SUMMARY_MIN_WORDS}-${SUMMARY_MAX_WORDS} words) — or generate it from your CV`}
+        value={summary}
+        onChange={(e) => {
+          setSummary(e.target.value);
+          setDirty(true);
+        }}
+        rows={4}
+      />
+      <Text fontSize="xs" mt={1} mb={3} color={outOfRange ? "red.500" : "muted"}>
+        {words} words (target {SUMMARY_MIN_WORDS}-{SUMMARY_MAX_WORDS})
+      </Text>
+
+      <HStack gap={3} flexWrap="wrap">
+        <Button
+          colorPalette="brand"
+          size="sm"
+          borderRadius="full"
+          px={5}
+          onClick={handleSave}
+          loading={busy === "save"}
+          disabled={busy !== null}
+        >
+          Save Summary
+        </Button>
+        <Button
+          variant="outline"
+          colorPalette="brand"
+          size="sm"
+          borderRadius="full"
+          px={5}
+          onClick={() => void submit(null, "generate")}
+          loading={busy === "generate"}
+          disabled={!cvFilename || busy !== null}
+        >
+          Generate from CV
+        </Button>
+        {hasSaved && (
+          <Button variant="ghost" size="sm" onClick={cancelEditing} disabled={busy !== null}>
+            Cancel
+          </Button>
+        )}
+      </HStack>
+    </>
+  ) : (
+    <>
+      {embedded ? (
+        cvBadges
+      ) : (
+        <Flex gap={3} align="center" mb={3}>
+          <Avatar.Root size="lg">
+            <Avatar.Fallback name={detail?.full_name || "?"} />
+            {shownAvatar && <Avatar.Image src={shownAvatar} />}
+          </Avatar.Root>
+          <Box>
+            <Text fontWeight="700">{detail?.headline}</Text>
+            {cvBadges}
+          </Box>
+        </Flex>
+      )}
+      {!embedded && (
+        <Text fontSize="xs" color="muted" fontWeight="600" mb={1}>
+          Professional Summary
+        </Text>
+      )}
+      <Text fontSize="sm" lineHeight="1.7">{detail?.summary}</Text>
+      <Button
+        size="sm"
+        variant="outline"
+        colorPalette="brand"
+        borderRadius="full"
+        px={5}
+        mt={4}
+        onClick={startEditing}
+      >
+        Edit summary
+      </Button>
+    </>
+  );
+
+  // Embedded: lives inside the My Profile card, so no outer card chrome
+  if (embedded) {
+    return (
+      <Box>
+        <Heading as="h3" size="sm" mb={3}>Profile Summary</Heading>
+        {content}
+      </Box>
+    );
+  }
+
   return (
     <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={5} mb={6}>
       <Heading size="md" mb={4}>Profile Summary</Heading>
-
-      {!loaded ? (
-        <Text fontSize="sm" color="muted">Loading…</Text>
-      ) : showEditor ? (
-        <>
-          <Textarea
-            placeholder={`Professional summary (${SUMMARY_MIN_WORDS}-${SUMMARY_MAX_WORDS} words) — or generate it from your CV`}
-            value={summary}
-            onChange={(e) => {
-              setSummary(e.target.value);
-              setDirty(true);
-            }}
-            rows={4}
-          />
-          <Text fontSize="xs" mt={1} mb={3} color={outOfRange ? "red.500" : "muted"}>
-            {words} words (target {SUMMARY_MIN_WORDS}-{SUMMARY_MAX_WORDS})
-          </Text>
-
-          <HStack gap={3}>
-            <Button colorPalette="brand" size="sm" onClick={handleSave} loading={busy === "save"} disabled={busy !== null}>
-              Save Summary
-            </Button>
-            <Button
-              variant="outline"
-              colorPalette="brand"
-              size="sm"
-              onClick={() => void submit(null, "generate")}
-              loading={busy === "generate"}
-              disabled={!cvFilename || busy !== null}
-            >
-              Generate from CV
-            </Button>
-            {hasSaved && (
-              <Button variant="ghost" size="sm" onClick={cancelEditing} disabled={busy !== null}>
-                Cancel
-              </Button>
-            )}
-          </HStack>
-        </>
-      ) : (
-        <>
-          <Flex gap={3} align="center" mb={3}>
-            <Avatar.Root size="lg">
-              <Avatar.Fallback name={detail?.full_name || "?"} />
-              {shownAvatar && <Avatar.Image src={shownAvatar} />}
-            </Avatar.Root>
-            <Box>
-              <Text fontWeight="700">{detail?.headline}</Text>
-              <HStack mt={1} gap={2}>
-                {detail?.cv_filename && (
-                  <Badge variant="subtle" colorPalette="brand">CV: {detail.cv_filename}</Badge>
-                )}
-                {detail?.summary_source === "cv" && <Badge variant="outline">Generated from CV</Badge>}
-              </HStack>
-            </Box>
-          </Flex>
-          <Text fontSize="xs" color="muted" fontWeight="600" mb={1}>
-            Professional Summary
-          </Text>
-          <Text fontSize="sm">{detail?.summary}</Text>
-          <Button size="sm" variant="outline" colorPalette="brand" mt={4} onClick={startEditing}>
-            Edit summary
-          </Button>
-        </>
-      )}
+      {content}
     </Box>
   );
 }
