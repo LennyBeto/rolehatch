@@ -17,8 +17,8 @@ export default function DocumentsPanel({ profileReady }: { profileReady: boolean
   return (
     <>
       <StatGrid>
-        <StatCard icon={<LuLayoutTemplate />} label="CV templates" value="5" hint="ATS-friendly" />
-        <StatCard icon={<LuMail />} label="Cover letters" value="5" hint="ATS-friendly" />
+        <StatCard icon={<LuLayoutTemplate />} label="CV templates" value="3" hint="ATS-friendly" />
+        <StatCard icon={<LuMail />} label="Cover letters" value="3" hint="ATS-friendly" />
         <StatCard
           icon={<LuUser />}
           label="Prefill"
