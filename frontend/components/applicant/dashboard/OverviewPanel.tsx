@@ -43,7 +43,6 @@ export default function OverviewPanel({ entries, fetching, cvFilename, onOpenTab
       {/* Three equal cards, like the reference */}
       <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={6}>
         <ActionCard
-          tone="deep"
           icon={<LuFileCheck />}
           title="CV & ATS screening"
           description="Upload your CV, run an ATS scan and unlock job match scoring on every listing."
