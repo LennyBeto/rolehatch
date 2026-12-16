@@ -175,7 +175,7 @@ export const startAtsCheckout = () => authedFetch("/api/ats/checkout", { method:
 export const verifyAtsPayment = (reference: string) =>
   authedFetch(`/api/ats/verify/${reference}`);
 
-// ── CV templates + cover letter paywall (one unit: 1 free download each, then $3.99 = 5 more each) ──
+// ── CV templates + cover letter paywall (one unit: 1 free download each, then $3.99 = 3 more each) ──
 export type DocKind = "cv" | "cover_letter";
 
 export type DocKindStatus = {
