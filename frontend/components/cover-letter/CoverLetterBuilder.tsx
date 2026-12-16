@@ -1,10 +1,10 @@
 // frontend/components/cover-letter/CoverLetterBuilder.tsx
 "use client";
-import { Box, Button, Flex, Heading, Input, Stack, Text, Textarea, Wrap } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, HStack, Input, Stack, Text, Textarea, Wrap } from "@chakra-ui/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LuArrowLeft } from "react-icons/lu";
+import { LuArrowLeft, LuMail } from "react-icons/lu";
 import { useAuth } from "@/lib/AuthContext";
 import { getApplicantProfile, ApplicantProfile } from "@/lib/api";
 import { useDocDownload } from "@/lib/useDocDownload"; // NEW (docs paywall)
@@ -141,15 +141,32 @@ export default function CoverLetterBuilder() {
       <style>{PRINT_CSS}</style>
       <Box maxW="1250px" mx="auto">
         <Flex justify="space-between" align="center" mb={6} wrap="wrap" gap={3}>
-          <Box>
-            <Heading size="lg" color="text">Build Your Cover Letter</Heading>
-            <Text color="muted" fontSize="sm">Your draft saves automatically in this browser.</Text>
-          </Box>
+          <HStack gap={4} align="center" minW={0}>
+            <Flex
+              boxSize="52px"
+              flexShrink={0}
+              align="center"
+              justify="center"
+              borderRadius="full"
+              bg="brand.muted"
+              color="brand.fg"
+              border="1px solid"
+              borderColor="brand.border"
+              fontSize="24px"
+              aria-hidden
+            >
+              <LuMail />
+            </Flex>
+            <Box minW={0}>
+              <Heading as="h1" size="lg" color="text">Build Your Cover Letter</Heading>
+              <Text color="muted" fontSize="sm">Your draft saves automatically in this browser.</Text>
+            </Box>
+          </HStack>
           <Wrap gap={2}>
-            <Button asChild variant="outline" colorPalette="brand" size="sm">
+            <Button asChild variant="outline" colorPalette="brand" size="sm" borderRadius="full" px={5}>
               <Link href="/applicant/cover-letter-templates">Change template</Link>
             </Button>
-            <Button asChild variant="outline" colorPalette="brand" size="sm">
+            <Button asChild variant="outline" colorPalette="brand" size="sm" borderRadius="full" px={5}>
               <Link href="/applicant/dashboard">
                 <LuArrowLeft /> Back to Dashboard
               </Link>
@@ -161,14 +178,17 @@ export default function CoverLetterBuilder() {
           {/* FORM */}
           <Stack gap={5} w={{ base: "100%", lg: "420px" }} flexShrink={0}>
             <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
-              <Text fontSize="xs" fontWeight="600" color="muted" mb={2}>Template</Text>
+              <Heading as="h2" size="sm" mb={3}>Template</Heading>
               <Wrap gap={2}>
                 {COVER_LETTER_TEMPLATES.map((t) => (
                   <Button
                     key={t.id}
                     size="xs"
                     colorPalette="brand"
+                    borderRadius="full"
+                    px={4}
                     variant={t.id === templateId ? "solid" : "outline"}
+                    aria-pressed={t.id === templateId}
                     onClick={() => chooseTemplate(t.id)}
                   >
                     {t.name}
@@ -178,7 +198,7 @@ export default function CoverLetterBuilder() {
             </Box>
 
             <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
-              <Heading size="sm">Your details</Heading>
+              <Heading as="h2" size="sm">Your details</Heading>
               <Field label="Full name"><Input value={data.fullName} onChange={set("fullName")} /></Field>
               <Field label="Job title"><Input value={data.jobTitle} onChange={set("jobTitle")} /></Field>
               <Field label="Phone"><Input value={data.phone} onChange={set("phone")} /></Field>
@@ -188,7 +208,7 @@ export default function CoverLetterBuilder() {
             </Stack>
 
             <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
-              <Heading size="sm">Recipient</Heading>
+              <Heading as="h2" size="sm">Recipient</Heading>
               <Field label="Hiring manager name"><Input value={data.recipientName} onChange={set("recipientName")} /></Field>
               <Field label="Their title"><Input value={data.recipientTitle} onChange={set("recipientTitle")} /></Field>
               <Field label="Company"><Input value={data.company} onChange={set("company")} /></Field>
@@ -198,7 +218,7 @@ export default function CoverLetterBuilder() {
             </Stack>
 
             <Stack gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
-              <Heading size="sm">Letter</Heading>
+              <Heading as="h2" size="sm">Letter</Heading>
               <Field label="Salutation"><Input value={data.salutation} onChange={set("salutation")} /></Field>
               <Field label="Body — blank line = new paragraph, start a line with “- ” for a bullet">
                 <Textarea rows={14} value={data.body} onChange={set("body")} />
@@ -219,28 +239,29 @@ export default function CoverLetterBuilder() {
               </Text>
             )}
             <Wrap gap={2} mb={4}>
-              <Button colorPalette="brand" size="sm" onClick={handlePrint} disabled={working}>
+              <Button colorPalette="brand" size="sm" borderRadius="full" px={5} onClick={handlePrint} disabled={working}>
                 Print / Save as PDF
               </Button>
-              <Button variant="outline" colorPalette="brand" size="sm" onClick={handleCopy} disabled={working}>
+              <Button variant="outline" colorPalette="brand" size="sm" borderRadius="full" px={5} onClick={handleCopy} disabled={working}>
                 Copy as text
               </Button>
-              <Button variant="outline" colorPalette="brand" size="sm" onClick={handleDownloadTxt} disabled={working}>
+              <Button variant="outline" colorPalette="brand" size="sm" borderRadius="full" px={5} onClick={handleDownloadTxt} disabled={working}>
                 Download .txt
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => setData({ ...SAMPLE_COVER_LETTER })}>
+              <Button variant="ghost" size="sm" borderRadius="full" onClick={() => setData({ ...SAMPLE_COVER_LETTER })}>
                 Fill with sample
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
+                borderRadius="full"
                 onClick={() => setData({ ...EMPTY_COVER_LETTER, date: todayString(), email: userEmail })}
               >
                 Clear
               </Button>
             </Wrap>
 
-            <Box overflowX="auto" border="1px solid {colors.line}" borderRadius="md" boxShadow="0 4px 20px rgba(0,0,0,0.06)">
+            <Box overflowX="auto" border="1px solid {colors.line}" borderRadius="card" boxShadow="card">
               <CoverLetterPreview id="cover-letter-paper" data={data} templateId={templateId} />
             </Box>
 
