@@ -5,7 +5,7 @@ import { Box, Heading, Text, Stack, Accordion, Span } from "@chakra-ui/react";
 const FAQS = [
   {
     q: "Is PerchRole really free for job seekers?",
-    a: "Yes. Searching, filtering, saving jobs, tracking applications, and job alerts are free. We earn money only from optional featured listings that employers buy.",
+    a: "Yes. Searching, filtering, saving jobs, tracking applications, and job alerts are free. Optional CV, cover letter, and ATS packs are available separately; they are not required to use the free features.",
   },
   {
     q: "Where do the jobs come from?",
@@ -37,7 +37,19 @@ const FAQS = [
   },
   {
     q: "What does a featured listing cost?",
-    a: "$49 per posting. It pins your job to the top of matching search results for 14 days. It is a one-time payment, not a subscription, processed securely by Paystack.",
+    a: "$49 per posting through Paystack, or KES 6,500 through M-Pesa. It pins your job to the top of matching search results for 14 days. It is a one-time payment, not a subscription.",
+  },
+  {
+    q: "How much do CV and cover letter packs cost?",
+    a: "Each $3.99 pack gives you 3 additional CV downloads and 3 additional cover letter downloads. Every user also gets one free CV download and one free cover letter download.",
+  },
+  {
+    q: "How does the ATS scan allowance work?",
+    a: "You get one free lifetime ATS scan. A $3.99 pack adds 3 more scans.",
+  },
+  {
+    q: "Are employer subscriptions available?",
+    a: "Featured listings are available now as pay-as-you-go payments. Monthly employer plans are not yet universally available; Enterprise is the current published plan and additional tiers may be introduced later.",
   },
   {
     q: "Why can't I promote a listing?",
