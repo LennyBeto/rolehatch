@@ -1,7 +1,8 @@
 // frontend/components/ProfileManagementCard.tsx
 "use client";
-import { Box, Button, CloseButton, Dialog, Heading, HStack, Portal, Text } from "@chakra-ui/react";
+import { Box, Button, CloseButton, Dialog, Flex, Heading, HStack, Portal, Text } from "@chakra-ui/react";
 import { useState } from "react";
+import { LuSettings } from "react-icons/lu";
 import { deleteApplicantCV, resetApplicantProfile } from "@/lib/api";
 import { toaster } from "@/components/ui/toaster";
 
@@ -62,8 +63,25 @@ export default function ProfileManagementCard({ cvFilename, onChanged }: Props) 
   };
 
   return (
-    <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={5} mb={6}>
-      <Heading size="md" mb={1}>Manage Profile</Heading>
+    <Box bg="surface" border="1px solid {colors.line}" borderRadius="card" p={{ base: 4, sm: 5 }} mb={6}>
+      <HStack gap={3} mb={2}>
+        <Flex
+          boxSize="40px"
+          flexShrink={0}
+          align="center"
+          justify="center"
+          borderRadius="full"
+          bg="brand.muted"
+          color="brand.fg"
+          border="1px solid"
+          borderColor="brand.border"
+          fontSize="20px"
+          aria-hidden
+        >
+          <LuSettings />
+        </Flex>
+        <Heading size="md">Manage Profile</Heading>
+      </HStack>
       <Text fontSize="sm" color="muted" mb={4}>
         Remove your CV or reset your profile details. Use the sections above to edit or replace them.
       </Text>
@@ -73,12 +91,21 @@ export default function ProfileManagementCard({ cvFilename, onChanged }: Props) 
           size="sm"
           variant="outline"
           colorPalette="red"
+          borderRadius="full"
+          px={5}
           disabled={!cvFilename}
           onClick={() => openConfirm("cv")}
         >
           Remove CV
         </Button>
-        <Button size="sm" variant="outline" colorPalette="red" onClick={() => openConfirm("reset")}>
+        <Button
+          size="sm"
+          variant="outline"
+          colorPalette="red"
+          borderRadius="full"
+          px={5}
+          onClick={() => openConfirm("reset")}
+        >
           Reset profile details
         </Button>
       </HStack>
@@ -93,7 +120,7 @@ export default function ProfileManagementCard({ cvFilename, onChanged }: Props) 
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
-            <Dialog.Content>
+            <Dialog.Content borderRadius="card" boxShadow="raised" mx={4}>
               <Dialog.Header>
                 <Dialog.Title>{current.title}</Dialog.Title>
               </Dialog.Header>
@@ -104,10 +131,10 @@ export default function ProfileManagementCard({ cvFilename, onChanged }: Props) 
                 <Text fontSize="sm">{current.body}</Text>
               </Dialog.Body>
               <Dialog.Footer>
-                <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
+                <Button variant="outline" borderRadius="full" px={5} onClick={() => setOpen(false)} disabled={busy}>
                   Cancel
                 </Button>
-                <Button colorPalette="red" onClick={handleConfirm} loading={busy}>
+                <Button colorPalette="red" borderRadius="full" px={5} onClick={handleConfirm} loading={busy}>
                   {current.confirm}
                 </Button>
               </Dialog.Footer>
