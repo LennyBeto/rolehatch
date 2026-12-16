@@ -131,7 +131,7 @@ export default function ATSScanCard() {
         <Stack gap={3}>
           <Text fontSize="sm" color="text">You've used all your scans.</Text>
           <Button colorPalette="brand" onClick={handleBuy} loading={buying}>
-            Buy {quota.pack_scans} scans — ${quota.pack_price_usd} (KES {quota.pack_price_kes})
+            Buy {quota.pack_scans} scans — ${quota.pack_price_usd}
           </Button>
         </Stack>
       ) : (
