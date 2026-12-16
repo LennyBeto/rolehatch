@@ -1,12 +1,13 @@
 // frontend/app/applicant/cover-letter-templates/page.tsx
 "use client";
-import { Box, Button, Heading, Text } from "@chakra-ui/react";
+import { Box, Button } from "@chakra-ui/react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LuArrowLeft } from "react-icons/lu";
+import { LuArrowLeft, LuMail } from "react-icons/lu";
 import { useAuth } from "@/lib/AuthContext";
 import CoverLetterTemplatePicker from "@/components/cover-letter/CoverLetterTemplatePicker";
+import PageHero from "@/components/applicant/PageHero";
 
 export default function CoverLetterTemplatesPage() {
   const { user, loading } = useAuth();
@@ -26,11 +27,11 @@ export default function CoverLetterTemplatesPage() {
       minH="100vh"
     >
       <Box maxW="1100px" mx="auto" px={4} py={12}>
-        <Heading size="lg" color="text" mb={1}>Cover Letter Templates</Heading>
-        <Text color="muted" mb={8}>
-          Pick a template, fill in your details, and download a clean cover letter that applicant tracking
-          systems can read. Every layout is single-column, text-only, and uses standard fonts.
-        </Text>
+        <PageHero
+          icon={<LuMail />}
+          title="Cover Letter Templates"
+          description="Pick a template, fill in your details, and download a clean cover letter that applicant tracking systems can read. Every layout is single-column, text-only, and uses standard fonts."
+        />
         <CoverLetterTemplatePicker />
 
         <Box mt={10} pt={6} borderTop="1px solid {colors.line}">
