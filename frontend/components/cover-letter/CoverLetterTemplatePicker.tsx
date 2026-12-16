@@ -1,7 +1,8 @@
 // frontend/components/cover-letter/CoverLetterTemplatePicker.tsx
-import { Badge, Box, Button, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Badge, Box, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import CoverLetterPreview from "./CoverLetterPreview";
+import { PillButton } from "@/components/applicant/ActionCard";
 import { COVER_LETTER_TEMPLATES, SAMPLE_COVER_LETTER } from "@/lib/coverLetterTemplates";
 
 const PREVIEW_SCALE = 0.32;
@@ -10,14 +11,25 @@ export default function CoverLetterTemplatePicker() {
   return (
     <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={6}>
       {COVER_LETTER_TEMPLATES.map((t) => (
-        <Stack key={t.id} gap={3} bg="surface" border="1px solid {colors.line}" borderRadius="card" p={4}>
+        <Stack
+          key={t.id}
+          gap={3}
+          bg="surface"
+          border="1px solid {colors.line}"
+          borderRadius="card"
+          p={4}
+          transition="box-shadow 0.15s ease, transform 0.15s ease"
+          _hover={{ boxShadow: "card", transform: "translateY(-2px)" }}
+          _focusWithin={{ borderColor: "brand.focusRing" }}
+          _motionReduce={{ transition: "none", _hover: { transform: "none" } }}
+        >
           <Box
             position="relative"
             height="360px"
             overflow="hidden"
             borderRadius="md"
             border="1px solid {colors.line}"
-            bg="background"
+            bg="brand.subtle"
             aria-hidden="true"
           >
             <Box
@@ -37,15 +49,15 @@ export default function CoverLetterTemplatePicker() {
 
           <Box>
             <Stack direction="row" align="center" justify="space-between" mb={1}>
-              <Heading size="sm" color="text">{t.name}</Heading>
+              <Heading as="h3" size="sm" color="text">{t.name}</Heading>
               <Badge colorPalette="brand" variant="subtle">ATS-friendly</Badge>
             </Stack>
             <Text fontSize="sm" color="muted">{t.description}</Text>
           </Box>
 
-          <Button asChild colorPalette="brand" w="full">
+          <PillButton asChild w="full">
             <Link href={`/applicant/cover-letter-builder?template=${t.id}`}>Use this template</Link>
-          </Button>
+          </PillButton>
         </Stack>
       ))}
     </SimpleGrid>
