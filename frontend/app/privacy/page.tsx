@@ -4,7 +4,7 @@ import NextLink from "next/link";
 
 export const metadata = { title: "Privacy Policy — PerchRole" };
 
-const LAST_UPDATED = "November 19, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 type Section = {
   title: string;
@@ -21,12 +21,12 @@ const SECTIONS: Section[] = [
     items: [
       "Account data: your email address, collected through Supabase Authentication (magic-link sign-in). We never see or store a password.",
       "Applicant profile: your full name, expertise, location and avatar, and, if you upload one, your CV and the headline and summary parsed from it.",
-      "Job activity: jobs you save, mark as applied, or hide, tied to your account, plus how much of each allowance you have used (job views, ATS scans, CV and cover letter builds).",
+      "Job activity: jobs you save, mark as applied, or hide, tied to your account, plus how much of each allowance you have used (job views, ATS scans, and CV or cover letter downloads).",
       "Job alerts: your email, optional keyword, work-environment filter, and notification frequency.",
       "Applicant tool data: if you use the optional ATS screening, CV generation, or cover letter generation tools, the CV and profile details you provide so we can deliver those features.",
       "Perchie chats: the messages you send to our AI assistant.",
       "Employer data: company name, job details you submit (title, location, salary range, application URL), and the email domain of your account, which we use to verify ownership of listings. Personal free-mail addresses (such as Gmail or Yahoo) cannot post or promote listings.",
-      "Payment data: when you pay for an optional feature, a membership or a featured listing, the transaction reference, amount, and status returned by our payment provider (Paystack, M-Pesa or Bachs), and the credits or membership the payment grants. We never see or store your card or mobile-money details.",
+      "Payment data: when you pay for an optional applicant pack or a featured listing, the transaction reference, amount, and status returned by our payment provider (Paystack or M-Pesa), and the credits or listing promotion the payment grants. We never see or store your card or mobile-money details.",
       "Support messages: the email, subject, and message you send through our Contact Support form.",
       "Technical data: IP address and request metadata, processed to operate the service, apply rate limits, and prevent abuse.",
     ],
@@ -36,7 +36,7 @@ const SECTIONS: Section[] = [
     items: [
       "To provide search, saved jobs, application tracking, and job alert emails.",
       "To deliver the optional ATS screening, CV generation, and cover letter generation tools you choose to use, and to generate Perchie's replies.",
-      "To apply your usage allowances, credits and membership.",
+      "To apply your usage allowances and purchase credits.",
       "To verify that employers only manage listings belonging to their email domain.",
       "To process payments and activate purchases and featured listings once payment is confirmed.",
       "To respond to support requests and protect the platform from spam and abuse.",
@@ -53,8 +53,8 @@ const SECTIONS: Section[] = [
   {
     title: "4. Payments",
     body: [
-      "PerchRole is free to browse. Searching, filtering, saving jobs, tracking applications, and job alerts cost nothing. Some applicant features, such as ATS screening, CV and cover letter generation, and full job access, include a free allowance and then require a payment or membership. Employers may optionally pay to feature a listing.",
-      "Payments are processed by Paystack, and wallet payments can also be made through M-Pesa or Bachs. We never see or store your card or mobile-money details. We keep only what is needed to credit your purchase and reconcile payments: the account that made the purchase, the transaction reference, amount and status, the credits or membership granted, and, for featured listings, the listing ID and featured-until date.",
+      "PerchRole is free to browse. Searching, filtering, saving jobs, tracking applications, and job alerts cost nothing. Applicant features include free allowances: 1 ATS scan, 1 CV download, and 1 cover letter download. Additional packs can provide 3 ATS scans or 3 CV and cover letter downloads for $3.99 per pack. Employers may pay to feature a listing.",
+      "Payments are processed through Paystack or M-Pesa. Featured listings cost $49 through Paystack or KES 6,500 through M-Pesa. Wallet deposits can be made through M-Pesa or Paystack; Bachs is currently shown as coming soon. We never see or store your card or mobile-money details. We keep only what is needed to credit a purchase and reconcile payments: the account, transaction reference, amount and status, credits granted, and, for featured listings, the listing ID and featured-until date.",
     ],
   },
   {
@@ -68,8 +68,9 @@ const SECTIONS: Section[] = [
     body: ["We rely on the following providers to run PerchRole. Each handles data under its own privacy policy:"],
     items: [
       "Supabase: authentication and database hosting.",
-      "Paystack: payment processing for optional applicant features, memberships, and featured job listings.",
-      "M-Pesa and Bachs: wallet payment options.",
+      "Paystack: card/bank and wallet payments, plus optional applicant packs and featured job listings.",
+      "M-Pesa: wallet deposits and direct featured-listing payments.",
+      "Bachs: a wallet payment provider shown as coming soon; it is not currently available for deposits.",
       "Upstash: temporary caching of search results and scraper data.",
       "Google AI Studio (Gemini): powers the Perchie assistant and the CV tools.",
       "Vercel, Google Cloud and Cloudflare: hosting, content delivery, and security for the website and API.",
