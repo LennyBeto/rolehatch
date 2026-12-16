@@ -1,8 +1,9 @@
 // frontend/components/ATSScanCard.tsx
 "use client";
-import { Box, Heading, Text, Textarea, Button, Stack, Badge, HStack } from "@chakra-ui/react";
+import { Box, Heading, Text, Textarea, Button, Stack, Badge, HStack, Flex } from "@chakra-ui/react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { LuFileSearch } from "react-icons/lu";
 import {
   getAtsQuota, runAtsScan, startAtsCheckout, verifyAtsPayment,
   ATS_QUOTA_CHANGED_EVENT, notifyAtsQuotaChanged,
@@ -18,7 +19,7 @@ const BREAKDOWN_LABELS: Record<string, string> = {
   action_verbs: "Action verbs",
 };
 
-const scoreColor = (n: number) => (n >= 80 ? "green.600" : n >= 50 ? "orange.600" : "red.600");
+const scoreColor = (n: number) => (n >= 80 ? "brand.fg" : n >= 50 ? "orange.600" : "red.600");
 
 export default function ATSScanCard() {
   const searchParams = useSearchParams();
@@ -93,11 +94,28 @@ export default function ATSScanCard() {
   };
 
   return (
-    <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}">
-      <HStack justify="space-between" mb={1}>
-        <Heading size="md" color="text">ATS Scan</Heading>
+    <Box bg="surface" p={{ base: 4, sm: 6 }} borderRadius="card" border="1px solid {colors.line}">
+      <HStack justify="space-between" mb={2} gap={3} align="flex-start">
+        <HStack gap={3} minW={0}>
+          <Flex
+            boxSize="40px"
+            flexShrink={0}
+            align="center"
+            justify="center"
+            borderRadius="full"
+            bg="brand.muted"
+            color="brand.fg"
+            border="1px solid"
+            borderColor="brand.border"
+            fontSize="20px"
+            aria-hidden
+          >
+            <LuFileSearch />
+          </Flex>
+          <Heading size="md" color="text">ATS Scan</Heading>
+        </HStack>
         {quota && (
-          <Badge colorPalette={quota.locked ? "red" : "brand"} variant="subtle">
+          <Badge colorPalette={quota.locked ? "red" : "brand"} variant="subtle" flexShrink={0}>
             {quota.locked ? "Locked" : `${quota.remaining} scan${quota.remaining === 1 ? "" : "s"} left`}
           </Badge>
         )}
@@ -146,7 +164,7 @@ export default function ATSScanCard() {
               ))}
             </Stack>
           ) : (
-            <Text fontSize="sm" color="green.600">Your CV looks ATS-ready.</Text>
+            <Text fontSize="sm" color="brand.fg">Your CV looks ATS-ready.</Text>
           )}
         </Box>
       )}
