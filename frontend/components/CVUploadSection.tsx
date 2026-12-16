@@ -1,8 +1,8 @@
 // frontend/components/CVUploadSection.tsx
 "use client";
-import { Box, Heading, Text, Button, Stack, Progress, HStack, Badge, Textarea } from "@chakra-ui/react";
+import { Box, Heading, Text, Button, Stack, Progress, HStack, Badge, Textarea, Flex } from "@chakra-ui/react";
 import { useRef, useState } from "react";
-import { LuChevronDown } from "react-icons/lu";
+import { LuChevronDown, LuFileCheck } from "react-icons/lu";
 import { uploadApplicantCV, scanApplicantCV, notifyAtsQuotaChanged } from "@/lib/api";
 import { toaster } from "@/components/ui/toaster";
 
@@ -121,9 +121,9 @@ export default function CVUploadSection({
     }
   };
 
-  // Light green for strong scores; orange / red keep their warning meaning
+  // Forest green for strong scores; orange / red keep their warning meaning
   const scoreColor = (score: number) =>
-    score >= 80 ? "green" : score >= 50 ? "orange" : "red";
+    score >= 80 ? "brand" : score >= 50 ? "orange" : "red";
 
   const focusRing = {
     outline: "2px solid",
@@ -133,7 +133,24 @@ export default function CVUploadSection({
 
   return (
     <Box bg="surface" p={{ base: 4, md: 6 }} borderRadius="card" border="1px solid" borderColor="line" mb={8}>
-      <Heading size="md" mb={1}>CV & ATS Screening</Heading>
+      <HStack gap={3} mb={2}>
+        <Flex
+          boxSize="40px"
+          flexShrink={0}
+          align="center"
+          justify="center"
+          borderRadius="full"
+          bg="brand.muted"
+          color="brand.fg"
+          border="1px solid"
+          borderColor="brand.border"
+          fontSize="20px"
+          aria-hidden
+        >
+          <LuFileCheck />
+        </Flex>
+        <Heading size="md">CV & ATS Screening</Heading>
+      </HStack>
       <Text color="muted" fontSize="sm" mb={4}>
         Upload your CV and run it through our ATS screening tool to see how well it matches
         applicant tracking systems used by employers. Scanning also enables job match scoring —
@@ -153,6 +170,8 @@ export default function CVUploadSection({
           size="xs"
           variant={!pasteMode ? "solid" : "outline"}
           colorPalette="brand"
+          borderRadius="full"
+          px={4}
           onClick={() => setPasteMode(false)}
           _focusVisible={focusRing}
         >
@@ -162,6 +181,8 @@ export default function CVUploadSection({
           size="xs"
           variant={pasteMode ? "solid" : "outline"}
           colorPalette="brand"
+          borderRadius="full"
+          px={4}
           onClick={() => setPasteMode(true)}
           _focusVisible={focusRing}
         >
@@ -182,6 +203,7 @@ export default function CVUploadSection({
           <Button
             colorPalette="brand"
             variant="outline"
+            borderRadius="full"
             onClick={handlePasteSubmit}
             loading={uploading}
             disabled={pastedText.trim().length < 50}
@@ -196,6 +218,7 @@ export default function CVUploadSection({
           <Button
             colorPalette="brand"
             variant="outline"
+            borderRadius="full"
             onClick={handleFileSelect}
             loading={uploading}
             _focusVisible={focusRing}
@@ -210,7 +233,7 @@ export default function CVUploadSection({
           <Text fontSize="sm" color="muted" wordBreak="break-word">
             Current file: <Text as="span" fontWeight="600">{cvFilename}</Text>
           </Text>
-          <Badge colorPalette={hasMatchScore ? "green" : "gray"} variant="subtle" px={2} py={0.5} borderRadius="full">
+          <Badge colorPalette={hasMatchScore ? "brand" : "gray"} variant="subtle" px={2} py={0.5} borderRadius="full">
             {hasMatchScore ? "Match scoring live" : "Scan to enable match scoring"}
           </Badge>
         </HStack>
@@ -219,6 +242,7 @@ export default function CVUploadSection({
       {cvFilename && (
         <Button
           colorPalette="brand"
+          borderRadius="full"
           onClick={handleScan}
           loading={scanning}
           mb={4}
