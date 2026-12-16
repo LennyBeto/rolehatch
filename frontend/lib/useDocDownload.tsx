@@ -171,7 +171,7 @@ export function useDocDownload(kind: DocKind) {
     }
   }, []);
 
-  const each = quota?.pack_downloads_each ?? 5;
+  const each = quota?.pack_downloads_each ?? 3;
   const priceUsd = quota?.pack_price_usd ?? 3.99;
 
   const paywall = (
