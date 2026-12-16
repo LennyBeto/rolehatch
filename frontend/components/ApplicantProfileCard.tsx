@@ -2,9 +2,10 @@
 "use client";
 import {
   Box, Heading, Text, Input, Button, Stack, Select, Portal,
-  createListCollection, HStack, Center, Image,
+  createListCollection, HStack, Center, Image, Flex,
 } from "@chakra-ui/react";
-import { useEffect, useRef, useState } from "react"; // NEW (collapse): useEffect added
+import { useEffect, useRef, useState, type ReactNode } from "react"; // NEW (collapse): useEffect added
+import { LuUser } from "react-icons/lu";
 import AvatarPicker from "./AvatarPicker";
 import { getAvatarById } from "@/lib/avatars";
 import { updateApplicantProfile, uploadApplicantAvatar, deleteApplicantAvatar } from "@/lib/api";
@@ -48,7 +49,8 @@ type Props = {
   expertise: string[];
   avatarId: string | null;
   avatarUrl: string | null;
-  summary?: string; // NEW (summary): saved professional summary, shown under the profile row
+  summary?: string; // NEW (summary): saved professional summary, shown under the profile row (fallback when no summarySlot)
+  summarySlot?: ReactNode; // NEW (merge): the Profile Summary editor/viewer, rendered inside this card
   onFullNameChange: (v: string) => void;
   onExpertiseChange: (v: string[]) => void;
   onAvatarChange: (v: string) => void;
@@ -60,6 +62,7 @@ type Props = {
 export default function ApplicantProfileCard({
   fullName, expertise, avatarId, avatarUrl,
   summary = "", // NEW (summary)
+  summarySlot,  // NEW (merge)
   onFullNameChange, onExpertiseChange, onAvatarChange, onAvatarUrlChange, onSaved,
   onEditingChange, // NEW (collapse)
 }: Props) {
@@ -81,7 +84,7 @@ export default function ApplicantProfileCard({
   const [showOtherError, setShowOtherError] = useState(false);
   const otherInputRef = useRef<HTMLInputElement>(null);
 
-  // NEW (collapse): report edit mode (also fires on mount) so the Profile Summary card can reappear while editing
+  // NEW (collapse): report edit mode (also fires on mount) so the dashboard header knows when the profile is saved
   useEffect(() => {
     onEditingChange?.(editing);
   }, [editing, onEditingChange]);
@@ -127,7 +130,7 @@ export default function ApplicantProfileCard({
       });
       if (!res.ok) throw new Error();
       toaster.create({ title: "Profile saved", type: "success" });
-      // NEW: collapse to avatar + name + expertise, but only when there is something meaningful to show
+      // NEW: collapse to the saved view, but only when there is something meaningful to show
       if (fullName.trim() && expertise[0]) setEditing(false);
       onSaved();
     } catch {
@@ -193,43 +196,173 @@ export default function ApplicantProfileCard({
     }
   };
 
-  // NEW: collapsed view — one avatar, the full name and the expertise
-  if (!editing) {
-    return (
-      <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}" mb={8}>
-        <Heading size="md" mb={4}>My Profile</Heading>
-
-        <HStack gap={5} align="center" flexWrap="wrap">
-          <Box
-            boxSize="96px"
+  // One stable tree for both modes, so the summary slot keeps its position (and its state)
+  // when the profile switches between the saved view and the edit form.
+  return (
+    <Box bg="surface" p={{ base: 4, sm: 6 }} borderRadius="card" border="1px solid {colors.line}" mb={8}>
+      <HStack justify="space-between" align="center" gap={3} mb={editing ? 4 : 0}>
+        <HStack gap={3} minW={0}>
+          <Flex
+            boxSize="40px"
             flexShrink={0}
+            align="center"
+            justify="center"
             borderRadius="full"
-            overflow="hidden"
-            border="2px solid"
-            borderColor="brand.500"
-            bg="background"
+            bg="brand.muted"
+            color="brand.fg"
+            border="1px solid"
+            borderColor="brand.border"
+            fontSize="20px"
+            aria-hidden
           >
-            {displayUrl ? (
-              <Image src={displayUrl} alt="Profile picture" boxSize="100%" objectFit="cover" />
-            ) : selectedAvatar ? (
-              selectedAvatar.Svg
-            ) : (
-              <Center h="100%" color="muted" fontSize="xs">No avatar</Center>
-            )}
-          </Box>
-
-          <Box flex="1" minW="200px">
-            <Text fontWeight="700" fontSize="lg">{fullName}</Text>
-            <Text color="muted">{expertiseLabel(expertise[0])}</Text>
-          </Box>
-
-          <Button size="sm" variant="outline" colorPalette="brand" onClick={() => setEditing(true)}>
-            Edit profile
-          </Button>
+            <LuUser />
+          </Flex>
+          <Heading size="md">My Profile</Heading>
         </HStack>
 
-        {/* NEW (summary): saved professional summary, shown under avatar / name / expertise */}
-        {summary.trim() && (
+        {!editing && (
+          <Button
+            size="sm"
+            variant="outline"
+            colorPalette="brand"
+            borderRadius="full"
+            px={5}
+            flexShrink={0}
+            onClick={() => setEditing(true)}
+          >
+            Edit profile
+          </Button>
+        )}
+      </HStack>
+
+      {editing && (
+        <>
+          <HStack align="flex-start" gap={6} mb={5} flexWrap="wrap">
+            <Box textAlign="center">
+              <Text fontSize="sm" fontWeight="600" mb={2}>Profile Picture</Text>
+              <Box
+                boxSize="96px"
+                borderRadius="full"
+                overflow="hidden"
+                border="3px solid"
+                borderColor="brand.focusRing"
+                bg="background"
+                opacity={uploading ? 0.6 : 1}
+              >
+                {displayUrl ? (
+                  <Image src={displayUrl} alt="Profile picture" boxSize="100%" objectFit="cover" />
+                ) : selectedAvatar ? (
+                  selectedAvatar.Svg
+                ) : (
+                  <Center h="100%" color="muted" fontSize="xs">No avatar</Center>
+                )}
+              </Box>
+
+              <Stack gap={1} mt={3} align="center">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ALLOWED_AVATAR_TYPES.join(",")}
+                  onChange={handleFileChange}
+                  style={{ display: "none" }}
+                />
+                <Button
+                  size="xs"
+                  variant="outline"
+                  colorPalette="brand"
+                  borderRadius="full"
+                  loading={uploading}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Upload photo
+                </Button>
+                {avatarUrl && (
+                  <Button size="xs" variant="ghost" onClick={handleRemovePhoto} disabled={uploading}>
+                    Remove photo
+                  </Button>
+                )}
+              </Stack>
+            </Box>
+
+            <Box flex="1" minW="260px">
+              <Text fontSize="sm" fontWeight="600" mb={2}>Or choose an avatar</Text>
+              <AvatarPicker selectedId={avatarUrl ? null : avatarId} onSelect={handleAvatarSelect} />
+            </Box>
+          </HStack>
+
+          <Stack gap={4} maxW="420px">
+            <Box>
+              <Text fontSize="sm" fontWeight="600" mb={1}>Full Name (as per CV)</Text>
+              <Input
+                placeholder="e.g. John Doe"
+                value={fullName}
+                onChange={(e) => onFullNameChange(e.target.value)}
+              />
+            </Box>
+
+            <Box>
+              <Text fontSize="sm" fontWeight="600" mb={1}>Expertise</Text>
+              <Select.Root
+                collection={EXPERTISE_COLLECTION}
+                value={otherSelected ? ["other"] : expertise} // CHANGED (other): stays on "Other" while a custom value is typed
+                onValueChange={(e) => handleExpertiseSelect(e.value)}
+              >
+                <Select.Control>
+                  <Select.Trigger><Select.ValueText placeholder="Select your expertise" /></Select.Trigger>
+                </Select.Control>
+                <Portal>
+                  <Select.Positioner>
+                    <Select.Content>
+                      {EXPERTISE_COLLECTION.items.map((item) => (
+                        <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Positioner>
+                </Portal>
+              </Select.Root>
+
+              {/* NEW (other): specify the exact expertise when "Other" is selected */}
+              {otherSelected && (
+                <Box mt={3}>
+                  <Text fontSize="sm" fontWeight="600" mb={1}>Specify your expertise</Text>
+                  <Input
+                    ref={otherInputRef}
+                    colorPalette="brand"
+                    placeholder="e.g. Cloud Security Engineer"
+                    value={customExpertise}
+                    maxLength={OTHER_MAX_LENGTH}
+                    aria-label="Specify your expertise"
+                    aria-invalid={showOtherError} // CHANGED (fix): Chakra v3 Input has no `invalid` prop; aria-invalid drives its error styling
+                    data-invalid={showOtherError ? "" : undefined}
+                    onChange={(e) => handleCustomExpertiseChange(e.target.value)}
+                  />
+                  {showOtherError ? (
+                    <Text fontSize="xs" color="fg.error" mt={1}>
+                      Please enter your expertise to continue.
+                    </Text>
+                  ) : (
+                    <Text fontSize="xs" color="muted" mt={1}>
+                      {customExpertise.length}/{OTHER_MAX_LENGTH}
+                    </Text>
+                  )}
+                </Box>
+              )}
+            </Box>
+
+            <Button colorPalette="brand" onClick={handleSave} loading={saving} alignSelf="flex-start">
+              Save Profile
+            </Button>
+          </Stack>
+        </>
+      )}
+
+      {/* Profile Summary lives inside this card (Save Summary / Generate from CV keep working in the slot) */}
+      {summarySlot ? (
+        <Box mt={editing ? 6 : 4} pt={5} borderTop="1px solid {colors.line}">
+          {summarySlot}
+        </Box>
+      ) : (
+        !editing && Boolean(summary.trim()) && (
           <Text
             mt={5}
             pt={4}
@@ -241,130 +374,8 @@ export default function ApplicantProfileCard({
           >
             {summary.trim()}
           </Text>
-        )}
-      </Box>
-    );
-  }
-
-  return (
-    <Box bg="surface" p={6} borderRadius="card" border="1px solid {colors.line}" mb={8}>
-      <Heading size="md" mb={4}>My Profile</Heading>
-
-      <HStack align="flex-start" gap={6} mb={5} flexWrap="wrap">
-        <Box textAlign="center">
-          <Text fontSize="sm" fontWeight="600" mb={2}>Profile Picture</Text>
-          <Box
-            boxSize="96px"
-            borderRadius="full"
-            overflow="hidden"
-            border="2px solid"
-            borderColor="brand.500"
-            bg="background"
-            opacity={uploading ? 0.6 : 1}
-          >
-            {displayUrl ? (
-              <Image src={displayUrl} alt="Profile picture" boxSize="100%" objectFit="cover" />
-            ) : selectedAvatar ? (
-              selectedAvatar.Svg
-            ) : (
-              <Center h="100%" color="muted" fontSize="xs">No avatar</Center>
-            )}
-          </Box>
-
-          <Stack gap={1} mt={3} align="center">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ALLOWED_AVATAR_TYPES.join(",")}
-              onChange={handleFileChange}
-              style={{ display: "none" }}
-            />
-            <Button
-              size="xs"
-              variant="outline"
-              colorPalette="brand"
-              loading={uploading}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              Upload photo
-            </Button>
-            {avatarUrl && (
-              <Button size="xs" variant="ghost" onClick={handleRemovePhoto} disabled={uploading}>
-                Remove photo
-              </Button>
-            )}
-          </Stack>
-        </Box>
-
-        <Box flex="1" minW="260px">
-          <Text fontSize="sm" fontWeight="600" mb={2}>Or choose an avatar</Text>
-          <AvatarPicker selectedId={avatarUrl ? null : avatarId} onSelect={handleAvatarSelect} />
-        </Box>
-      </HStack>
-
-      <Stack gap={4} maxW="420px">
-        <Box>
-          <Text fontSize="sm" fontWeight="600" mb={1}>Full Name (as per CV)</Text>
-          <Input
-            placeholder="e.g. John Doe"
-            value={fullName}
-            onChange={(e) => onFullNameChange(e.target.value)}
-          />
-        </Box>
-
-        <Box>
-          <Text fontSize="sm" fontWeight="600" mb={1}>Expertise</Text>
-          <Select.Root
-            collection={EXPERTISE_COLLECTION}
-            value={otherSelected ? ["other"] : expertise} // CHANGED (other): stays on "Other" while a custom value is typed
-            onValueChange={(e) => handleExpertiseSelect(e.value)}
-          >
-            <Select.Control>
-              <Select.Trigger><Select.ValueText placeholder="Select your expertise" /></Select.Trigger>
-            </Select.Control>
-            <Portal>
-              <Select.Positioner>
-                <Select.Content>
-                  {EXPERTISE_COLLECTION.items.map((item) => (
-                    <Select.Item key={item.value} item={item}>{item.label}</Select.Item>
-                  ))}
-                </Select.Content>
-              </Select.Positioner>
-            </Portal>
-          </Select.Root>
-
-          {/* NEW (other): specify the exact expertise when "Other" is selected */}
-          {otherSelected && (
-            <Box mt={3}>
-              <Text fontSize="sm" fontWeight="600" mb={1}>Specify your expertise</Text>
-              <Input
-                ref={otherInputRef}
-                colorPalette="brand"
-                placeholder="e.g. Cloud Security Engineer"
-                value={customExpertise}
-                maxLength={OTHER_MAX_LENGTH}
-                aria-label="Specify your expertise"
-                aria-invalid={showOtherError} // CHANGED (fix): Chakra v3 Input has no `invalid` prop; aria-invalid drives its error styling
-                data-invalid={showOtherError ? "" : undefined}
-                onChange={(e) => handleCustomExpertiseChange(e.target.value)}
-              />
-              {showOtherError ? (
-                <Text fontSize="xs" color="fg.error" mt={1}>
-                  Please enter your expertise to continue.
-                </Text>
-              ) : (
-                <Text fontSize="xs" color="muted" mt={1}>
-                  {customExpertise.length}/{OTHER_MAX_LENGTH}
-                </Text>
-              )}
-            </Box>
-          )}
-        </Box>
-
-        <Button colorPalette="brand" onClick={handleSave} loading={saving} alignSelf="flex-start">
-          Save Profile
-        </Button>
-      </Stack>
+        )
+      )}
     </Box>
   );
 }
