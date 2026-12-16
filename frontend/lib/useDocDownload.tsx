@@ -173,7 +173,6 @@ export function useDocDownload(kind: DocKind) {
 
   const each = quota?.pack_downloads_each ?? 5;
   const priceUsd = quota?.pack_price_usd ?? 3.99;
-  const priceKes = quota?.pack_price_kes;
 
   const paywall = (
     <Dialog.Root
@@ -198,8 +197,7 @@ export function useDocDownload(kind: DocKind) {
               <Stack gap={3}>
                 <Text fontSize="sm">You've used your free {KIND_LABEL[kind]} download.</Text>
                 <Text fontSize="sm" color="muted">
-                  Unlock {each} more CV and {each} more cover letter downloads for ${priceUsd}
-                  {priceKes ? ` (KES ${priceKes})` : ""}. One payment covers both.
+                  Unlock {each} more CV and {each} more cover letter downloads for ${priceUsd}. One payment covers both.
                 </Text>
                 {waiting ? (
                   <>
