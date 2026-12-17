@@ -1,5 +1,4 @@
 // frontend/app/blog/BlogIndexClient.tsx
-"use client";
 import { Box, Heading, Text, SimpleGrid, Badge, HStack, Link as ChakraLink } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { BLOG_POSTS, readingTime } from "@/lib/blogPosts";
@@ -69,6 +68,7 @@ export default function BlogIndexClient() {
                       year: "numeric",
                       month: "long",
                       day: "numeric",
+                      timeZone: "UTC",
                     })}
                   </Text>
                   <Heading size="md" color="text" mb={2}>{post.title}</Heading>
