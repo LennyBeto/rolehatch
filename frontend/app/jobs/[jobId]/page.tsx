@@ -7,7 +7,9 @@ import {
 } from "@chakra-ui/react";
 import JobActions from "@/components/JobActions";
 import JobViewTracker from "@/components/JobViewTracker";
+import { SITE_URL } from "@/lib/seo";
 import ApplyButton from "@/components/ApplyButton";
+import JsonLd from "@/components/JsonLd";
 
 type JobDetail = {
   id: string; title: string; location: string | null;
@@ -46,7 +48,7 @@ export async function generateMetadata(
   const job = await getJob(jobId);
   if (!job) return { title: "Job not found — PerchRole" };
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://perchrole.com";
+  const siteUrl = SITE_URL;
   const title = `${job.title} at ${job.company_name ?? "a top company"} | PerchRole`;
   const description = job.description
     ? job.description.slice(0, 155)
@@ -120,11 +122,7 @@ export default async function JobDetailPage(
 
   return (
     <Container maxW="800px" py={10}>
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <Text fontSize="sm" mb={4}>
         <Link href="/">← Back to all jobs</Link>
