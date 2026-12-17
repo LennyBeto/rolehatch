@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Post not found — PerchRole Blog", robots: { index: false, follow: false } };
   }
 
-  const title = `${post.title} — PerchRole Blog`;
+  const title = `${post.title} — Blog`;
   return {
     title,
     description: post.excerpt,
@@ -105,6 +105,7 @@ export default async function BlogPostPage({ params }: Props) {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
+                timeZone: "UTC",
               })}
             </time>
             {" · "}
