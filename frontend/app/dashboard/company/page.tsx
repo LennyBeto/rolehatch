@@ -4,7 +4,7 @@ import {
   Box, Heading, Text, Input, Textarea, Button, Stack, Field, Select, Portal,
   createListCollection,
 } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
@@ -43,6 +43,7 @@ export default function EditCompanyPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [loadError, setLoadError] = useState("");
   const [meta, setMeta] = useState<MyCompany | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -58,14 +59,27 @@ export default function EditCompanyPage() {
     if (!loading && !user) router.replace("/");
   }, [loading, user, router]);
 
-  useEffect(() => {
+  const loadCompany = useCallback(async () => {
     if (!user) return;
-    authedFetch("/api/companies/me/profile")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load");
-        return res.json();
-      })
-      .then((data: MyCompany) => {
+    setStatus("loading");
+    setLoadError("");
+
+    let lastError = "Couldn't load your company page";
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const res = await authedFetch("/api/companies/me/profile");
+        const body = await res.json().catch(() => null);
+        if (!res.ok) {
+          const detail = (body as { detail?: unknown } | null)?.detail;
+          lastError = typeof detail === "string" ? detail : `Couldn't load your company page (HTTP ${res.status})`;
+          if (res.status >= 500) {
+            await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+            continue;
+          }
+          throw new Error(lastError);
+        }
+
+        const data = body as MyCompany;
         setMeta(data);
         setLogoUrl(data.profile.logo_url ?? null); // NEW
         setTagline(data.profile.tagline ?? "");
@@ -75,12 +89,26 @@ export default function EditCompanyPage() {
         setHeadquarters(data.profile.headquarters ?? "");
         setSize([data.profile.company_size ?? ""]);
         setStatus("ready");
-      })
-      .catch(() => {
-        setStatus("error");
-        toaster.create({ title: "Couldn't load your company page", type: "error" });
-      });
+        return;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : lastError;
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+        }
+      }
+    }
+
+    setLoadError(lastError);
+    setStatus("error");
+    toaster.create({ title: "Couldn't load your company page", description: lastError, type: "error" });
   }, [user]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadCompany();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadCompany]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,8 +150,10 @@ export default function EditCompanyPage() {
 
   if (status === "error" || !meta) {
     return (
-      <Box maxW="600px" mx="auto" py={12} px={4}>
-        <Text color="muted">Something went wrong loading this page. Please refresh.</Text>
+      <Box maxW="600px" mx="auto" py={12} px={4} textAlign="center">
+        <Heading size="lg" color="text" mb={2}>Company page</Heading>
+        <Text color="muted" mb={5}>{loadError || "Something went wrong loading this page."}</Text>
+        <Button type="button" colorPalette="brand" borderRadius="full" onClick={loadCompany}>Try again</Button>
       </Box>
     );
   }
