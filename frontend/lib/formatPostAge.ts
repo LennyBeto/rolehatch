@@ -4,7 +4,7 @@ export function formatPostAge(postedAt: string | null): string {
   const posted = new Date(postedAt).getTime();
   if (Number.isNaN(posted)) return "Recently posted";
 
-  const diffMs = Math.max(0, Date.now() - posted); // future/clock-skew dates show as "Just now"
+  const diffMs = Math.max(0, (Math.floor(Date.now() / 3_600_000) * 3_600_000) - posted);
   const hours = Math.floor(diffMs / (1000 * 60 * 60));
   const days = Math.floor(hours / 24);
 
