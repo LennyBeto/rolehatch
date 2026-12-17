@@ -13,7 +13,7 @@ import {
 
 const PLANS_LIVE = EMPLOYER_PLAN_ORDER.some((id) => EMPLOYER_PLANS[id].live);
 
-const TITLE = "Employer Pricing — PerchRole";
+const TITLE = "Employer Pricing";
 const DESCRIPTION = PLANS_LIVE
   ? `Post tech jobs free on PerchRole. Feature a single listing for ${FEATURE_PRICING.card.display}, or choose a monthly plan with featured listings, analytics and support.`
   : `Post tech jobs free on PerchRole. Pay only to feature a listing at the top of search results for ${FEATURE_DAYS} days, with no subscription.`;
