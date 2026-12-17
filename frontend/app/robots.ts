@@ -1,7 +1,6 @@
 // frontend/app/robots.ts
 import type { MetadataRoute } from "next";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://perchrole.com";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,7 +8,17 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Private, signed-in or transactional pages: nothing here should rank
-      disallow: ["/dashboard", "/post-job", "/applicant/", "/promote/", "/auth/"],
+      disallow: [
+        "/dashboard",
+        "/post-job",
+        "/applicant",
+        "/applicant-profile",
+        "/my-applications",
+        "/wallet",
+        "/promote",
+        "/auth",
+        "/candidates/",
+      ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
