@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import { BLOG_POSTS } from "@/lib/blogPosts";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
-const TITLE = "Blog — PerchRole";
+const TITLE = "Blog";
 const DESCRIPTION =
   "Notes on job search, hiring, and how PerchRole sources verified tech jobs directly from employers.";
 
