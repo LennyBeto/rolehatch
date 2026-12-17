@@ -86,6 +86,46 @@ def _plan_codes() -> dict[str, str]:
     }
 
 
+def ensure_paystack_plan(plan_id: str) -> str:
+    """Return a configured plan code, creating live monthly plans once if needed."""
+    code = _plan_codes().get(plan_id)
+    if code:
+        return code
+
+    if plan_id not in ("growth", "enterprise"):
+        raise HTTPException(503, f"The {PLANS[plan_id]['name']} plan isn't available yet")
+
+    plan_name = f"PerchRole {PLANS[plan_id]['name']}"
+    existing = paystack_request("GET", "/plan?perPage=100&page=1")
+    for plan in existing.get("data") or []:
+        if plan.get("name") == plan_name:
+            existing_code = plan.get("plan_code")
+            if existing_code:
+                if plan_id == "growth":
+                    settings.paystack_plan_growth = existing_code
+                else:
+                    settings.paystack_plan_enterprise = existing_code
+                return existing_code
+
+    body = paystack_request("POST", "/plan", {
+        "name": plan_name,
+        "interval": "monthly",
+        "amount": PLANS[plan_id]["amount_cents"],
+        "currency": "USD",
+        "send_invoices": True,
+        "send_sms": False,
+    })
+    created_code = (body.get("data") or {}).get("plan_code")
+    if not created_code:
+        raise HTTPException(502, f"Paystack didn't return a {PLANS[plan_id]['name']} plan code")
+
+    if plan_id == "growth":
+        settings.paystack_plan_growth = created_code
+    else:
+        settings.paystack_plan_enterprise = created_code
+    return created_code
+
+
 def plan_code_for(plan_id: str) -> str:
     code = _plan_codes().get(plan_id)
     if not code:
