@@ -86,7 +86,7 @@ export default function Footer() {
         maxW="1200px"
         mx="auto"
       >
-        <Text fontSize="xs" color="band.muted">
+        <Text fontSize="xs" color="band.muted" suppressHydrationWarning>
           © {new Date().getFullYear()} PerchRole. All rights reserved.
         </Text>
       </HStack>
