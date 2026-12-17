@@ -168,7 +168,7 @@ export const EMPLOYER_PLANS: Record<EmployerPlanId, EmployerPlan> = {
       supportResponse: "2 business days",
     },
     perks: { partnerLogo: "none", companyPage: "none", newsletter: "none" },
-    live: false,
+    live: true,
   }),
   enterprise: makePlan({
     name: "Enterprise",
