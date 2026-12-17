@@ -19,7 +19,7 @@ from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.wallet import Wallet, WalletTransaction
 from app.schemas.wallet import DepositIn, BachsDepositIn, PaypalDepositIn, PaystackDepositIn, WithdrawIn
-from app.services import mpesa, bachs, paypal, paystack, ats_quota, doc_quota, feature_listing, employer_mpesa  # ← changed
+from app.services import mpesa, bachs, paypal, paystack, ats_quota, doc_quota, feature_listing, employer_mpesa, plan_events
 
 logger = logging.getLogger("perchrole.wallet")
 router = APIRouter()
@@ -401,6 +401,8 @@ async def paystack_webhook(request: Request, db: Session = Depends(get_db)):
     try:
         event = json.loads(raw)
     except ValueError:
+        return {"received": True}
+    if plan_events.handle_plan_event(db, event):
         return {"received": True}
     if event.get("event") == "charge.success":
         data = event.get("data") or {}
