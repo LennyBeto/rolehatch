@@ -1,20 +1,27 @@
 // frontend/app/dashboard/page.tsx
 "use client";
 import {
-  Box, Heading, Text, Stack, Button, Badge, SimpleGrid, HStack, Icon, Center, Spinner, Flex,
+  Box, Heading, Text, Stack, Button, Badge, SimpleGrid, HStack, Icon, Center, Spinner, Flex, Image,
 } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { useRouter } from "next/navigation";
 import { authedFetch } from "@/lib/api";
 import { toaster } from "@/components/ui/toaster";
-import { LuCheck } from "react-icons/lu";
+import {
+  LuArrowRight, LuBriefcaseBusiness, LuBuilding2, LuChartLine, LuCircle,
+  LuCircleCheck, LuCheck, LuLayoutDashboard, LuCreditCard,
+} from "react-icons/lu";
 import Link from "next/link";
 import PromotePaymentOptions from "@/components/PromotePaymentOptions";
 import EditJobDialog from "@/components/EditJobDialog";
 import DeleteJobDialog from "@/components/DeleteJobDialog";
 import EmployerAnalytics from "@/components/EmployerAnalytics";
-import PlanSupportNote from "@/components/PlanSupportNote"; // NEW
+import PlanSupportNote from "@/components/PlanSupportNote";
+import DashboardTabs, { type DashboardTab } from "@/components/dashboard/DashboardTabs";
+import DashboardCard from "@/components/dashboard/DashboardCard";
+import CompanyLogoUploader from "@/components/CompanyLogoUploader";
+import StatCard from "@/components/dashboard/StatCard";
 import {
   FEATURE_DAYS,
   FEATURE_PRICING,
@@ -45,8 +52,8 @@ type Entitlements = {
   partner_logo: boolean;
   company_page?: boolean;
   newsletter?: boolean;
-  support_reply_days?: number | null;        // NEW: business days, null = standard support
-  account_contact_email?: string | null;     // NEW: Enterprise dedicated contact
+  support_reply_days?: number | null;        // business days, null = standard support
+  account_contact_email?: string | null;     // Enterprise dedicated contact
 };
 
 function errorText(body: unknown, fallback: string) {
@@ -72,6 +79,9 @@ export default function EmployerDashboard() {
   const [expandedJobId, setExpandedJobId] = useState<string | null>(null);
   const [editingJob, setEditingJob] = useState<EmployerJob | null>(null);
   const [deletingJob, setDeletingJob] = useState<EmployerJob | null>(null);
+
+  const [companyName, setCompanyName] = useState("");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   const [plan, setPlan] = useState<Entitlements | null>(null);
   const [confirmingPlan, setConfirmingPlan] = useState(false);
@@ -124,6 +134,18 @@ export default function EmployerDashboard() {
     hasFetchedRef.current = true;
     loadJobs();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    authedFetch("/api/companies/me/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setCompanyName(data.company_name ?? "");
+        setLogoUrl(data.profile?.logo_url ?? null);
+      })
+      .catch(() => undefined);
   }, [user]);
 
   useEffect(() => {
@@ -306,6 +328,304 @@ export default function EmployerDashboard() {
   const planCreditAvailable = hasPlan && plan?.featured_remaining !== 0;
   const refreshAvailable = hasPlan && plan?.refresh_remaining !== 0;
 
+  /* ───────────── Tab: Overview ───────────── */
+  const overviewTab = (
+    <Stack gap={4}>
+      <SimpleGrid columns={{ base: 1, sm: 2, md: 4 }} gap={4}>
+        <StatCard label="Active listings" value={jobsLoading ? "—" : jobs.length} />
+        <StatCard label="Featured now" value={jobsLoading ? "—" : featuredCount} />
+        <StatCard
+          label="Featured credits left"
+          value={hasPlan && plan ? remainingLabel(plan.featured_remaining) : "—"}
+          hint={hasPlan ? undefined : "Pay as you go"}
+        />
+        <StatCard
+          label="Refreshes left"
+          value={hasPlan && plan ? remainingLabel(plan.refresh_remaining) : "—"}
+          hint={hasPlan ? undefined : "Pay as you go"}
+        />
+      </SimpleGrid>
+
+      <DashboardCard
+        title="Quick actions"
+        description="Featured listings stay pinned to the top of search results."
+      >
+        <HStack gap={3} wrap="wrap">
+          <Button asChild size="sm" colorPalette="brand" borderRadius="full">
+            <Link href="/post-job">Post a Job</Link>
+          </Button>
+          {PLANS_LIVE && !hasPlan && plan && (
+            <Button asChild size="sm" variant="outline" colorPalette="brand" borderRadius="full">
+              <Link href="/pricing">See plans</Link>
+            </Button>
+          )}
+        </HStack>
+      </DashboardCard>
+    </Stack>
+  );
+
+  /* ───────────── Tab: Company ───────────── */
+  const companyTab = (
+    <Stack gap={4}>
+      <SimpleGrid columns={{ base: 2, md: 4 }} gap={4}>
+        <StatCard label="Company" value={companyName || "Not set"} />
+        <StatCard label="Logo" value={logoUrl ? "Uploaded" : "Not added"} />
+        <StatCard label="Listings" value={jobsLoading ? "—" : jobs.length} />
+        <StatCard label="Plan" value={hasPlan && plan?.plan_name ? plan.plan_name : "Pay as you go"} />
+      </SimpleGrid>
+
+      <DashboardCard
+        title="Company logo"
+        description="Upload the logo candidates will see on your company page and listings."
+        action={
+          <Button asChild size="sm" variant="outline" colorPalette="brand">
+            <Link href="/dashboard/company">Edit company page</Link>
+          </Button>
+        }
+      >
+        <CompanyLogoUploader logoUrl={logoUrl} onUploaded={setLogoUrl} />
+      </DashboardCard>
+    </Stack>
+  );
+
+  /* ───────────── Tab: Listings ───────────── */
+  const listingsTab = (
+    <DashboardCard
+      title="Your listings"
+      description="Listings matching your verified email domain."
+      action={
+        <Button asChild size="sm" variant="outline" colorPalette="brand">
+          <Link href="/post-job">Post a Job</Link>
+        </Button>
+      }
+    >
+      {jobsLoading ? (
+        <Center py={10}><Spinner size="sm" color="brand.fg" /></Center>
+      ) : (
+        <Stack gap={3}>
+          {jobs.map((job) => (
+            <Box key={job.id} p={4} bg="background" border="1px solid" borderColor="line" borderRadius="md">
+              <Flex justify="space-between" align="flex-start" gap={3} wrap="wrap">
+                <Box minW={0}>
+                  <Text fontWeight="600" wordBreak="break-word">{job.title}</Text>
+                  {!job.can_manage && (
+                    <Text fontSize="xs" color="muted" mt={1}>
+                      Synced from {job.source} — edit it on your careers page.
+                    </Text>
+                  )}
+                </Box>
+                {job.can_manage && (
+                  <HStack gap={2}>
+                    <Button size="xs" variant="outline" colorPalette="brand" onClick={() => setEditingJob(job)}>
+                      Edit
+                    </Button>
+                    <Button size="xs" variant="outline" colorPalette="red" onClick={() => setDeletingJob(job)}>
+                      Delete
+                    </Button>
+                  </HStack>
+                )}
+              </Flex>
+
+              {job.is_featured ? (
+                <Badge colorPalette="brand" mt={1}>
+                  Featured until{" "}
+                  {job.featured_until ? new Date(job.featured_until).toLocaleDateString() : "—"}
+                </Badge>
+              ) : (
+                <>
+                  <HStack mt={2} gap={2} wrap="wrap">
+                    {planCreditAvailable && (
+                      <Button
+                        size="sm"
+                        colorPalette="brand"
+                        loading={busyJobId === job.id}
+                        onClick={() => featureWithPlan(job)}
+                      >
+                        Feature with your plan
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      colorPalette="brand"
+                      variant={expandedJobId === job.id || planCreditAvailable ? "outline" : "solid"}
+                      onClick={() => toggleExpanded(job.id)}
+                    >
+                      {expandedJobId === job.id
+                        ? "Cancel"
+                        : `Feature this listing — ${FEATURE_PRICE_DISPLAY}`}
+                    </Button>
+                  </HStack>
+
+                  {expandedJobId === job.id && (
+                    <Box mt={3}>
+                      <PromotePaymentOptions jobId={job.id} />
+                    </Box>
+                  )}
+                </>
+              )}
+
+              {job.source === "direct" && refreshAvailable && (
+                <Button
+                  size="xs"
+                  mt={2}
+                  variant="ghost"
+                  colorPalette="brand"
+                  loading={busyJobId === job.id}
+                  onClick={() => refreshListing(job)}
+                >
+                  Refresh to top
+                </Button>
+              )}
+            </Box>
+          ))}
+
+          {jobs.length === 0 && !loadError && (
+            <Box p={6} textAlign="center" bg="background" border="1px dashed" borderColor="line" borderRadius="md">
+              <Text color="muted" mb={3}>No listings found for your domain yet.</Text>
+              <Button asChild size="sm" colorPalette="brand">
+                <Link href="/post-job">Post your first job</Link>
+              </Button>
+            </Box>
+          )}
+
+          {loadError && (
+            <Box p={6} textAlign="center" bg="background" border="1px dashed" borderColor="line" borderRadius="md">
+              <Text color="muted" mb={3}>We couldn't load your listings.</Text>
+              <Button size="sm" variant="outline" colorPalette="brand" onClick={loadJobs}>
+                Try again
+              </Button>
+            </Box>
+          )}
+        </Stack>
+      )}
+    </DashboardCard>
+  );
+
+  /* ───────────── Tab: Insights ───────────── */
+  const insightsTab =
+    !jobsLoading && jobs.length > 0 ? (
+      <EmployerAnalytics accessToken={session?.access_token} />
+    ) : (
+      <DashboardCard
+        title="Listing performance"
+        description={
+          jobsLoading
+            ? "Loading your listings…"
+            : "Views and apply clicks appear here once you have a listing."
+        }
+      />
+    );
+
+  /* ───────────── Tab: Plan & pricing ───────────── */
+  const planTab = (
+    <Stack gap={4}>
+      {hasPlan && plan && (
+        <DashboardCard>
+          <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
+            <Box minW={0}>
+              <HStack gap={2} wrap="wrap">
+                <Text fontWeight="600" color="text">{plan.plan_name} plan</Text>
+                <Badge colorPalette="brand" variant={plan.status === "active" ? "solid" : "outline"}>
+                  {plan.status === "active" ? "Active" : "Cancelled"}
+                </Badge>
+              </HStack>
+              <Text fontSize="sm" color="muted" mt={1}>
+                Featured listings left: {remainingLabel(plan.featured_remaining)} · Refreshes left:{" "}
+                {remainingLabel(plan.refresh_remaining)}
+              </Text>
+              <Text fontSize="xs" color="muted" mt={1}>
+                {plan.status === "active" ? "Renews" : "Access ends"} {formatDate(plan.current_period_end)}
+              </Text>
+              <Box mt={2}>
+                <PlanSupportNote
+                  replyDays={plan.support_reply_days ?? null}
+                  contactEmail={plan.account_contact_email ?? null}
+                />
+              </Box>
+            </Box>
+            <HStack gap={2} wrap="wrap">
+              {plan.company_page && (
+                <Button asChild size="sm" colorPalette="brand" borderRadius="full">
+                  <Link href="/dashboard/company">Edit company page</Link>
+                </Button>
+              )}
+              {plan.newsletter && (
+                <Button asChild size="sm" variant="outline" colorPalette="brand" borderRadius="full">
+                  <Link href="/dashboard/newsletter">Newsletter feature</Link>
+                </Button>
+              )}
+              {plan.status === "active" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  colorPalette="brand"
+                  loading={cancelling}
+                  onClick={cancelPlan}
+                >
+                  Cancel plan
+                </Button>
+              )}
+            </HStack>
+          </Flex>
+        </DashboardCard>
+      )}
+
+      {plan && !hasPlan && PLANS_LIVE && (
+        <DashboardCard>
+          <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
+            <Box>
+              <Text fontWeight="600" color="text">You're on pay-as-you-go</Text>
+              <Text fontSize="sm" color="muted">
+                Hiring regularly? Monthly plans include featured listings and refreshes.
+              </Text>
+            </Box>
+            <Button asChild size="sm" colorPalette="brand" borderRadius="full">
+              <Link href="/pricing">See plans</Link>
+            </Button>
+          </Flex>
+        </DashboardCard>
+      )}
+
+      <DashboardCard>
+        <Text fontSize="sm" color="muted" mb={1}>Featured Listing</Text>
+        <Heading size="xl" color="brand.fg" mb={1}>{FEATURE_PRICE_DISPLAY}</Heading>
+        <Text fontSize="sm" color="muted" mb={1}>per posting, {FEATURE_DAYS} days</Text>
+        <Text fontSize="xs" color="muted" mb={4}>
+          Priced in USD. Converted to your local currency at checkout.
+        </Text>
+
+        <Stack gap={2} mb={4}>
+          {PRICING_BENEFITS.map((b) => (
+            <HStack key={b} align="flex-start" gap={2}>
+              <Icon color="brand.fg" mt={1} flexShrink={0}><LuCheck /></Icon>
+              <Text fontSize="sm" color="text">{b}</Text>
+            </HStack>
+          ))}
+        </Stack>
+
+        {!jobsLoading && (
+          <Text fontSize="xs" color="muted" mb={4}>
+            {featuredCount > 0
+              ? `${featuredCount} of your ${jobs.length} listing${jobs.length === 1 ? "" : "s"} currently featured.`
+              : "None of your listings are featured yet."}
+          </Text>
+        )}
+
+        <Button asChild size="sm" variant="outline" colorPalette="brand" w="full">
+          <Link href="/pricing">View Full Pricing</Link>
+        </Button>
+      </DashboardCard>
+    </Stack>
+  );
+
+  const tabs: DashboardTab[] = [
+    { value: "overview", label: "Overview", icon: <LuLayoutDashboard aria-hidden />, content: overviewTab },
+    { value: "company", label: "Company", icon: <LuBuilding2 aria-hidden />, content: companyTab },
+    { value: "listings", label: "Listings", icon: <LuBriefcaseBusiness aria-hidden />, count: jobsLoading ? undefined : jobs.length, content: listingsTab },
+    { value: "insights", label: "Insights", icon: <LuChartLine aria-hidden />, content: insightsTab },
+    { value: "plan", label: "Plan & pricing", icon: <LuCreditCard aria-hidden />, content: planTab },
+  ];
+
   return (
     <Box
       bg="background"
@@ -313,9 +633,95 @@ export default function EmployerDashboard() {
       _dark={{ backgroundImage: "none" }}
       minH="100vh"
     >
-        <Box maxW="900px" mx="auto" mt={12} px={4} pb={16}>
-        <Heading size="lg" mb={1}>Employer Dashboard</Heading>
-        <Text color="muted" mb={8}>Listings matching your verified email domain.</Text>
+      {/* Progress stepper strip */}
+      <Box bg="surface" borderBottom="1px solid {colors.line}">
+        <HStack
+          as="ol"
+          maxW="1100px"
+          mx="auto"
+          px={4}
+          py={3}
+          gap={{ base: 3, sm: 5 }}
+          flexWrap="wrap"
+          listStyleType="none"
+          aria-label="Employer dashboard progress"
+        >
+          {[
+            { label: "Company profile", done: Boolean(companyName) },
+            { label: "Logo uploaded", done: Boolean(logoUrl) },
+            { label: "Listing posted", done: jobs.length > 0 },
+          ].map((step, index, steps) => (
+            <HStack
+              as="li"
+              key={step.label}
+              gap={{ base: 2, sm: 4 }}
+              aria-label={`${step.label}: ${step.done ? "complete" : "not yet"}`}
+            >
+              <HStack gap={1.5} color={step.done ? "brand.fg" : "muted"} fontSize="sm" fontWeight="500">
+                {step.done ? (
+                  <Box as={LuCircleCheck} color="brand.focusRing" fontSize="18px" aria-hidden />
+                ) : (
+                  <Box as={LuCircle} fontSize="18px" aria-hidden />
+                )}
+                <Text as="span">{step.label}</Text>
+              </HStack>
+              {index < steps.length - 1 && <Box as={LuArrowRight} color="muted" fontSize="14px" aria-hidden />}
+            </HStack>
+          ))}
+        </HStack>
+      </Box>
+
+      <Box maxW="1100px" mx="auto" mt={8} px={4} pb={16}>
+        <Flex
+          as="header"
+          direction={{ base: "column", md: "row" }}
+          align="center"
+          gap={{ base: 5, md: 8 }}
+          mb={8}
+          textAlign={{ base: "center", md: "left" }}
+        >
+          <Flex
+            boxSize={{ base: "104px", md: "128px" }}
+            flexShrink={0}
+            p="4px"
+            borderRadius="full"
+            border="3px solid"
+            borderColor="brand.focusRing"
+            bg="surface"
+            boxShadow="card"
+            align="center"
+            justify="center"
+            overflow="hidden"
+          >
+            {logoUrl ? (
+              <Image src={logoUrl} alt={companyName ? `${companyName} logo` : "Company logo"} w="full" h="full" objectFit="contain" p={3} />
+            ) : (
+              <Flex
+                w="full"
+                h="full"
+                borderRadius="full"
+                overflow="hidden"
+                align="center"
+                justify="center"
+                bg="brand.muted"
+                color="brand.fg"
+                fontSize="3xl"
+              >
+                <LuBriefcaseBusiness aria-hidden />
+              </Flex>
+            )}
+          </Flex>
+
+          <Box minW={0}>
+            <Text fontSize="xs" fontWeight="600" textTransform="uppercase" letterSpacing="0.14em" color="muted">
+              Employer Dashboard
+            </Text>
+            <Heading as="h1" size="2xl" color="text" lineHeight="1.1" overflowWrap="anywhere">
+              {companyName || "Your company"}
+            </Heading>
+            <Text color="brand.fg" fontWeight="500" mt={1}>Manage listings and candidate activity</Text>
+          </Box>
+        </Flex>
 
         {confirmingPlan && (
           <HStack
@@ -324,7 +730,7 @@ export default function EmployerDashboard() {
             borderColor="line"
             borderRadius="card"
             p={5}
-            mb={8}
+            mb={6}
             gap={3}
             role="status"
           >
@@ -333,222 +739,11 @@ export default function EmployerDashboard() {
           </HStack>
         )}
 
-        {!confirmingPlan && hasPlan && plan && (
-          <Box bg="surface" border="1px solid" borderColor="line" borderRadius="card" p={5} mb={8}>
-            <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-              <Box>
-                <HStack gap={2} wrap="wrap">
-                  <Text fontWeight="600" color="text">{plan.plan_name} plan</Text>
-                  <Badge colorPalette="brand" variant={plan.status === "active" ? "solid" : "outline"}>
-                    {plan.status === "active" ? "Active" : "Cancelled"}
-                  </Badge>
-                </HStack>
-                <Text fontSize="sm" color="muted" mt={1}>
-                  Featured listings left: {remainingLabel(plan.featured_remaining)} · Refreshes left:{" "}
-                  {remainingLabel(plan.refresh_remaining)}
-                </Text>
-                <Text fontSize="xs" color="muted" mt={1}>
-                  {plan.status === "active" ? "Renews" : "Access ends"} {formatDate(plan.current_period_end)}
-                </Text>
-                {/* NEW: priority support / dedicated contact line */}
-                <Box mt={2}>
-                  <PlanSupportNote
-                    replyDays={plan.support_reply_days ?? null}
-                    contactEmail={plan.account_contact_email ?? null}
-                  />
-                </Box>
-              </Box>
-              <HStack gap={2} wrap="wrap">
-                {plan.company_page && (
-                  <Button asChild size="sm" colorPalette="brand" borderRadius="full">
-                    <Link href="/dashboard/company">Edit company page</Link>
-                  </Button>
-                )}
-                {plan.newsletter && (
-                  <Button asChild size="sm" variant="outline" colorPalette="brand" borderRadius="full">
-                    <Link href="/dashboard/newsletter">Newsletter feature</Link>
-                  </Button>
-                )}
-                {plan.status === "active" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorPalette="brand"
-                    loading={cancelling}
-                    onClick={cancelPlan}
-                  >
-                    Cancel plan
-                  </Button>
-                )}
-              </HStack>
-            </Flex>
-          </Box>
-        )}
-
-        {!confirmingPlan && plan && !hasPlan && PLANS_LIVE && (
-          <Box bg="surface" border="1px solid" borderColor="line" borderRadius="card" p={5} mb={8}>
-            <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-              <Box>
-                <Text fontWeight="600" color="text">You're on pay-as-you-go</Text>
-                <Text fontSize="sm" color="muted">
-                  Hiring regularly? Monthly plans include featured listings and refreshes.
-                </Text>
-              </Box>
-              <Button asChild size="sm" colorPalette="brand" borderRadius="full">
-                <Link href="/pricing">See plans</Link>
-              </Button>
-            </Flex>
-          </Box>
-        )}
-
-        {!jobsLoading && jobs.length > 0 && (
-          <EmployerAnalytics accessToken={session?.access_token} />
-        )}
-
-        <SimpleGrid columns={{ base: 1, md: 2 }} gap={8} alignItems="start">
-          <Box>
-            <HStack justify="space-between" mb={3}>
-              <Heading size="sm" color="text">Your Listings</Heading>
-              <Button asChild size="sm" variant="outline" colorPalette="brand">
-                <Link href="/post-job">Post a Job</Link>
-              </Button>
-            </HStack>
-
-            {jobsLoading ? (
-              <Center py={10}><Spinner size="sm" color="brand.fg" /></Center>
-            ) : (
-              <Stack gap={3}>
-                {jobs.map((job) => (
-                  <Box key={job.id} p={4} bg="surface" border="1px solid" borderColor="line" borderRadius="md">
-                    <Flex justify="space-between" align="flex-start" gap={3} wrap="wrap">
-                      <Box>
-                        <Text fontWeight="600">{job.title}</Text>
-                        {!job.can_manage && (
-                          <Text fontSize="xs" color="muted" mt={1}>
-                            Synced from {job.source} — edit it on your careers page.
-                          </Text>
-                        )}
-                      </Box>
-                      {job.can_manage && (
-                        <HStack gap={2}>
-                          <Button size="xs" variant="outline" colorPalette="brand" onClick={() => setEditingJob(job)}>
-                            Edit
-                          </Button>
-                          <Button size="xs" variant="outline" colorPalette="red" onClick={() => setDeletingJob(job)}>
-                            Delete
-                          </Button>
-                        </HStack>
-                      )}
-                    </Flex>
-
-                    {job.is_featured ? (
-                      <Badge colorPalette="brand" mt={1}>
-                        Featured until{" "}
-                        {job.featured_until ? new Date(job.featured_until).toLocaleDateString() : "—"}
-                      </Badge>
-                    ) : (
-                      <>
-                        <HStack mt={2} gap={2} wrap="wrap">
-                          {planCreditAvailable && (
-                            <Button
-                              size="sm"
-                              colorPalette="brand"
-                              loading={busyJobId === job.id}
-                              onClick={() => featureWithPlan(job)}
-                            >
-                              Feature with your plan
-                            </Button>
-                          )}
-                          <Button
-                            size="sm"
-                            colorPalette="brand"
-                            variant={expandedJobId === job.id || planCreditAvailable ? "outline" : "solid"}
-                            onClick={() => toggleExpanded(job.id)}
-                          >
-                            {expandedJobId === job.id
-                              ? "Cancel"
-                              : `Feature this listing — ${FEATURE_PRICE_DISPLAY}`}
-                          </Button>
-                        </HStack>
-
-                        {expandedJobId === job.id && (
-                          <Box mt={3}>
-                            <PromotePaymentOptions jobId={job.id} />
-                          </Box>
-                        )}
-                      </>
-                    )}
-
-                    {job.source === "direct" && refreshAvailable && (
-                      <Button
-                        size="xs"
-                        mt={2}
-                        variant="ghost"
-                        colorPalette="brand"
-                        loading={busyJobId === job.id}
-                        onClick={() => refreshListing(job)}
-                      >
-                        Refresh to top
-                      </Button>
-                    )}
-                  </Box>
-                ))}
-
-                {jobs.length === 0 && !loadError && (
-                  <Box p={6} textAlign="center" bg="surface" border="1px dashed" borderColor="line" borderRadius="md">
-                    <Text color="muted" mb={3}>No listings found for your domain yet.</Text>
-                    <Button asChild size="sm" colorPalette="brand">
-                      <Link href="/post-job">Post your first job</Link>
-                    </Button>
-                  </Box>
-                )}
-
-                {loadError && (
-                  <Box p={6} textAlign="center" bg="surface" border="1px dashed" borderColor="line" borderRadius="md">
-                    <Text color="muted" mb={3}>We couldn't load your listings.</Text>
-                    <Button size="sm" variant="outline" colorPalette="brand" onClick={loadJobs}>
-                      Try again
-                    </Button>
-                  </Box>
-                )}
-              </Stack>
-            )}
-          </Box>
-
-          <Box bg="surface" borderRadius="card" border="1px solid" borderColor="line" p={6}>
-            <Text fontSize="sm" color="muted" mb={1}>Featured Listing</Text>
-            <Heading size="xl" color="brand.fg" mb={1}>{FEATURE_PRICE_DISPLAY}</Heading>
-            <Text fontSize="sm" color="muted" mb={1}>per posting, {FEATURE_DAYS} days</Text>
-            <Text fontSize="xs" color="muted" mb={4}>
-              Priced in USD. Converted to your local currency at checkout.
-            </Text>
-
-            <Stack gap={2} mb={4}>
-              {PRICING_BENEFITS.map((b) => (
-                <HStack key={b} align="flex-start" gap={2}>
-                  <Icon color="brand.fg" mt={1} flexShrink={0}><LuCheck /></Icon>
-                  <Text fontSize="sm" color="text">{b}</Text>
-                </HStack>
-              ))}
-            </Stack>
-
-            {!jobsLoading && (
-              <Text fontSize="xs" color="muted" mb={4}>
-                {featuredCount > 0
-                  ? `${featuredCount} of your ${jobs.length} listing${jobs.length === 1 ? "" : "s"} currently featured.`
-                  : "None of your listings are featured yet."}
-              </Text>
-            )}
-
-            <Button asChild size="sm" variant="outline" colorPalette="brand" w="full">
-              <Link href="/pricing">View Full Pricing</Link>
-            </Button>
-          </Box>
-        </SimpleGrid>
+        <DashboardTabs tabs={tabs} />
 
         <EditJobDialog job={editingJob} onClose={() => setEditingJob(null)} onSaved={handleSaved} />
         <DeleteJobDialog job={deletingJob} onClose={() => setDeletingJob(null)} onDeleted={handleDeleted} />
-        </Box>
+      </Box>
     </Box>
   );
 }
