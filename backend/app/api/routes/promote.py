@@ -105,7 +105,7 @@ def subscribe(plan_id: str, user=Depends(get_current_user), db: Session = Depend
         reference=f"sub-{uuid.uuid4().hex}",
         callback_path="/dashboard",
         metadata={"kind": "subscription", "plan_id": plan_id, "domain": domain},
-        plan_code=billing.plan_code_for(plan_id),
+        plan_code=billing.ensure_paystack_plan(plan_id),
     )
     return {"checkout_url": checkout_url}
 
