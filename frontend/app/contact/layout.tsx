@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Support — PerchRole",
+  title: "Contact Support",
   description: "Questions, feedback or an issue with a listing? Message the PerchRole team.",
   alternates: { canonical: "/contact" },
 };
