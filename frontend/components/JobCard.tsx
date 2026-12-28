@@ -5,6 +5,7 @@ import { LuChevronDown, LuLock } from "react-icons/lu";
 import { useState } from "react";
 import Link from "next/link";
 import { formatPostAge } from "@/lib/formatPostAge";
+import { salaryFromDescription } from "@/lib/salary";
 import { useAuth } from "@/lib/AuthContext";
 import { trackListingEvent } from "@/lib/trackEvent";
 import SignInModal from "./SignInModal";
@@ -49,9 +50,9 @@ export default function JobCard({
   // Display only: never render "$120k – $nullk" when there is no upper bound
   const salaryLabel = job.salary_min
     ? job.salary_max
-      ? `$${job.salary_min}k – $${job.salary_max}k`
-      : `$${job.salary_min}k+`
-    : null;
+      ? `$${job.salary_min}k – $${job.salary_max}k/yr`
+      : `$${job.salary_min}k+/yr`
+    : salaryFromDescription(job.description);
 
   // Signed-out users get the "Sign in to PerchRole" popup instead of navigating.
   // The href stays on the link so the job URL remains crawlable for SEO.
@@ -388,17 +389,15 @@ export default function JobCard({
                 {job.location ?? "Location unspecified"}
               </Text>
             </Box>
-            {salaryLabel && (
-              <Text
-                fontSize="sm"
-                fontWeight="600"
-                color="text"
-                whiteSpace="nowrap"
-                css={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {salaryLabel}
-              </Text>
-            )}
+            <Text
+              fontSize="sm"
+              fontWeight="600"
+              color={salaryLabel ? "text" : "muted"}
+              whiteSpace="nowrap"
+              css={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              {salaryLabel ?? "Salary not listed"}
+            </Text>
           </Flex>
 
           <HStack gap={2} mt={3} flexWrap="wrap">
