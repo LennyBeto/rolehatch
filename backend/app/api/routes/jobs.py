@@ -23,6 +23,7 @@ from app.db.session import get_db
 from app.models.job import Job, Company
 from app.models.applicant_profile import ApplicantProfile
 from app.schemas.job import JobOut
+from app.services.job_tags import normalize_tags, tag_conditions
 
 router = APIRouter()
 logger = logging.getLogger("perchrole.jobs")
@@ -110,6 +111,7 @@ def build_search_query(
     date_posted: str | None = None,
     open_to_africa: bool = False,
     visa_sponsorship: bool = False,
+    tags: list[str] | None = None,
 ):
     q = (
         select(
@@ -209,6 +211,10 @@ def build_search_query(
     if visa_sponsorship:
         q = q.where(Job.visa_sponsorship.is_(True))
 
+    # Toolbar tags: graduate / internship / fintech / edtech / healthtech
+    for condition in tag_conditions(tags or []):
+        q = q.where(condition)
+
     if resume_embedding is not None:
         match_distance = Job.embedding.cosine_distance(resume_embedding)
         q = q.add_columns(match_distance.label("match_distance")).order_by(match_distance)
@@ -273,6 +279,7 @@ def search_jobs(
     date_posted: str | None = None,  # 24h, 3d, 1w, 2w, 3w, 3m, 4m, 5m, 6m, 1y, 2y
     open_to_africa: bool = False,    # located in Africa, or remote and open to Africa
     visa_sponsorship: bool = False,  # offers visa sponsorship / relocation
+    tags: str | None = None,         # e.g. "internship,fintech"
     sort_by_match: bool = False,
     page: int = Query(1, ge=1),
     db: Session = Depends(get_db),
@@ -285,6 +292,8 @@ def search_jobs(
     # Normalise before building the cache key so unknown values can't create
     # extra cache entries — they behave exactly like "All time".
     date_posted = date_posted if date_posted in DATE_POSTED_WINDOWS else None
+
+    tag_list = normalize_tags(tags)
 
     resume_embedding = None
     if sort_by_match and user:
@@ -299,6 +308,7 @@ def search_jobs(
         "languages": sorted(normalized_langs) or None,
         "quick_filter": quick_filter, "date_posted": date_posted,
         "open_to_africa": open_to_africa, "visa_sponsorship": visa_sponsorship,
+        "tags": tag_list or None,
         "page": page,
     }
     use_cache = resume_embedding is None
@@ -310,7 +320,7 @@ def search_jobs(
         db, location, title, salary_min, remote_type, languages_csv, quick_filter,
         resume_embedding, salary_max=salary_max, include_unlisted=include_unlisted,
         date_posted=date_posted, open_to_africa=open_to_africa,
-        visa_sponsorship=visa_sponsorship,
+        visa_sponsorship=visa_sponsorship, tags=tag_list,
     )
 
     count_query = select(func.count()).select_from(base_query.order_by(None).subquery())
