@@ -12,21 +12,27 @@ import PaginationControls from "./PaginationControls";
 import JobListSkeleton from "./JobListSkeleton";
 import SignInModal from "./SignInModal";
 import DatePostedFilter from "./DatePostedFilter";
+import JobTagFilters from "./JobTagFilters";
 import { apiUrl } from "@/lib/apiUrl";
 
 type Job = Parameters<typeof JobCard>[0]["job"];
-type SearchResponse = { jobs: Job[]; total: number; page: number; page_size: number; total_pages: number };
+export type SearchResponse = { jobs: Job[]; total: number; page: number; page_size: number; total_pages: number };
+
+type JobListProps = {
+  initialData?: SearchResponse | null;
+  initialKey?: string;
+};
 
 const SIGNED_OUT_PREVIEW_COUNT = 3;
 const SALARY_SLIDER_MAX = 300; // must match FilterSidebar; at the ceiling there is no upper bound
 
-export default function JobList() {
+export default function JobList({ initialData = null, initialKey = "" }: JobListProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const signedIn = Boolean(user); // stable primitive: avoids refetching when the session object is re-emitted
-  const [data, setData] = useState<SearchResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<SearchResponse | null>(initialData);
+  const [loading, setLoading] = useState(initialData ? false : true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [matchSort, setMatchSort] = useState(false);
@@ -36,6 +42,17 @@ export default function JobList() {
   const hasFilters = searchParams.toString().length > 0;
 
   useEffect(() => {
+    const initialParams = new URLSearchParams(searchParams.toString());
+    if (initialParams.get("page") === "1") initialParams.delete("page");
+    initialParams.sort();
+
+    if (!signedIn && initialParams.toString() === initialKey && initialData) {
+      setData(initialData);
+      setLoading(false);
+      setError(false);
+      return;
+    }
+
     let cancelled = false; // ignore responses from superseded requests
     setLoading(true);
     setError(false);
@@ -51,6 +68,7 @@ export default function JobList() {
     const languages = searchParams.get("languages") ?? searchParams.get("language");
     const quickFilter = searchParams.get("quick_filter");
     const datePosted = searchParams.get("date_posted");
+    const tags = searchParams.get("tags");
     // Region / visa checkboxes in FilterSidebar (URL value "1" -> API boolean)
     const openToAfrica = searchParams.get("open_to_africa");
     const visaSponsorship = searchParams.get("visa_sponsorship");
@@ -65,6 +83,7 @@ export default function JobList() {
     if (languages) params.set("languages", languages);
     if (quickFilter) params.set("quick_filter", quickFilter);
     if (datePosted) params.set("date_posted", datePosted);
+    if (tags) params.set("tags", tags);
     if (openToAfrica === "1") params.set("open_to_africa", "true");
     if (visaSponsorship === "1") params.set("visa_sponsorship", "true");
     params.set("page", String(currentPage));
@@ -98,7 +117,7 @@ export default function JobList() {
     return () => {
       cancelled = true;
     };
-  }, [searchParams, currentPage, matchSort, signedIn]);
+  }, [searchParams, currentPage, matchSort, signedIn, initialData, initialKey]);
 
   const goToPage = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -124,11 +143,10 @@ export default function JobList() {
     });
   };
 
-  // One toolbar row: Date posted first, Sort by Best Match beside it.
+  // Toolbar: Sort by Best Match (signed in), Date posted, then stage and sector tags (wraps on small screens).
   // Rendered in every state (loading / error / empty) so the filter never disappears.
   const toolbar = (
     <HStack gap={3} flexWrap="wrap">
-      <DatePostedFilter />
       {user && (
         <Button
           size="sm"
@@ -139,6 +157,8 @@ export default function JobList() {
           {matchSort ? "Sorted by Best Match" : "Sort by Best Match"}
         </Button>
       )}
+      <DatePostedFilter />
+      <JobTagFilters />
     </HStack>
   );
 
