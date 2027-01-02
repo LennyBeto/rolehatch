@@ -4,7 +4,7 @@ import NextLink from "next/link";
 
 export const metadata = { title: "Cookie Policy — PerchRole" };
 
-const LAST_UPDATED = "November 19, 2026";
+const LAST_UPDATED = "December 18, 2026";
 
 const ITEMS = [
   {
@@ -13,6 +13,13 @@ const ITEMS = [
     where: "Local storage",
     purpose: "Keeps you signed in after you use your magic link.",
     duration: "Until you sign out or the session expires",
+  },
+  {
+    name: "perchrole:consent:…",
+    type: "Strictly necessary",
+    where: "Local storage",
+    purpose: "Remembers that you accepted our policies so we don't ask again on this device.",
+    duration: "Until you clear your browser data or we update our policies",
   },
   {
     name: "theme",
@@ -105,7 +112,7 @@ export default function CookiePolicyPage() {
       _dark={{ backgroundImage: "none" }}
       minH="100vh"
     >
-        <Box maxW="800px" mx="auto" px={4} py={12}>
+      <Box maxW="800px" mx="auto" px={4} py={12}>
         <Heading size="lg" color="text" mb={2}>Cookie Policy</Heading>
         <Text color="muted" fontSize="sm" mb={8}>Last updated: {LAST_UPDATED}</Text>
 
@@ -151,7 +158,7 @@ export default function CookiePolicyPage() {
             </Text>
           </Box>
         </Stack>
-        </Box>
+      </Box>
     </Box>
   );
 }
