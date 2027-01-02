@@ -16,17 +16,22 @@ const WINDOW_W = VISIBLE * ITEM_W; // 768px viewport, centered
 const MAX_SPEED = 3;      // px per frame at the far edge
 const DEAD_ZONE = 0.15;   // calm area around the center (0–1)
 
+type SocialProofProps = {
+  initialCompanies?: Company[] | null;
+  initialStats?: Stats | null;
+};
+
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(apiUrl(path));
   if (!response.ok) throw new Error(`${path} request failed: ${response.status}`);
   return response.json();
 }
 
-export default function SocialProof() {
-  const [companies, setCompanies] = useState<Company[]>([]);
+export default function SocialProof({ initialCompanies = null, initialStats = null }: SocialProofProps) {
+  const [companies, setCompanies] = useState<Company[]>(initialCompanies ?? []);
   const [allCompanies, setAllCompanies] = useState<Company[] | null>(null);
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<Stats | null>(initialStats);
+  const [loading, setLoading] = useState(!initialCompanies && !initialStats);
   const [failedLogos, setFailedLogos] = useState<Set<string>>(new Set());
   const [brokenUploads, setBrokenUploads] = useState<Set<string>>(new Set());
 
@@ -39,6 +44,7 @@ export default function SocialProof() {
   const expandedRef = useRef(false);
 
   useEffect(() => {
+    if (initialCompanies || initialStats) return;
     let cancelled = false;
 
     Promise.allSettled([
