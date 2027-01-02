@@ -7,6 +7,7 @@ import { NotificationProvider } from "@/lib/NotificationContext";
 import { Toaster } from "@/components/ui/toaster";
 import { EmotionRegistry } from "./emotion-registry";
 import { ColorModeProvider } from "@/components/ui/color-mode";
+import ConsentDialog from "@/components/ConsentDialog";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <AuthProvider>
             <NotificationProvider>
               {children}
+              <ConsentDialog />
               <Toaster />
             </NotificationProvider>
           </AuthProvider>
