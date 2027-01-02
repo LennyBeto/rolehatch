@@ -5,7 +5,18 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { toaster } from "@/components/ui/toaster";
 
-export default function SignInModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+type Props = { isOpen: boolean; onClose: () => void };
+
+// Pages render many of these (one per job card). Building the dialog only after its
+// first open keeps that work out of page load; it then stays mounted, so the typed
+// email and the "check your email" state survive closing, as before.
+export default function SignInModal(props: Props) {
+  const [mounted, setMounted] = useState(props.isOpen);
+  if (props.isOpen && !mounted) setMounted(true);
+  return mounted ? <SignInDialog {...props} /> : null;
+}
+
+function SignInDialog({ isOpen, onClose }: Props) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
