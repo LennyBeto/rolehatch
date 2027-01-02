@@ -9,7 +9,7 @@ export default function MobileFilters() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Drawer.Root open={open} onOpenChange={(e) => setOpen(e.open)} placement="bottom">
+    <Drawer.Root lazyMount unmountOnExit open={open} onOpenChange={(e) => setOpen(e.open)} placement="bottom">
       <Drawer.Trigger asChild>
         <Button
           variant="outline"
