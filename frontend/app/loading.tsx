@@ -5,8 +5,9 @@ import RouteProgress from "@/components/RouteProgress";
 import Shimmer from "@/components/ui/shimmer";
 
 export default function Loading() {
+  // minH keeps the footer below the fold while loading, so it never jumps when the page arrives
   return (
-    <Box maxW="700px" mx="auto" px={4} py={12} role="status" aria-busy="true" aria-live="polite">
+    <Box maxW="700px" mx="auto" px={4} py={12} minH="100vh" role="status" aria-busy="true" aria-live="polite">
       <RouteProgress />
       <VisuallyHidden>Loading page</VisuallyHidden>
       <Shimmer h="32px" w={{ base: "70%", md: "45%" }} mb={3} />
