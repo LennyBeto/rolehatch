@@ -52,7 +52,7 @@ function Section({ title, first = false, children }: { title: string; first?: bo
       borderTop={first ? undefined : "1px solid"}
       borderColor="line"
     >
-      <Heading as="h3" size="sm" fontWeight="600" color="text" mb={3}>{title}</Heading>
+      <Heading as="h2" size="sm" fontWeight="600" color="text" mb={3}>{title}</Heading>
       {children}
     </Box>
   );
@@ -192,6 +192,7 @@ export default function FilterSidebar({ variant = "card" }: { variant?: "card" |
           step={10}
           minStepsBetweenThumbs={1}
           value={shown}
+          aria-label={["Minimum salary", "Maximum salary"]}
           onValueChange={(e) => setDraft({ base: urlKey, value: e.value })}
           onValueChangeEnd={(e) => commitSalary(e.value)}
           mb={2}
