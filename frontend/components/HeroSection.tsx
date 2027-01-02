@@ -30,7 +30,7 @@ const riseIn = (delayMs: number) => ({
 });
 
 // `children` renders inside the green band (page.tsx passes the quick-filter chips).
-export default function HeroSection({ children }: { children?: ReactNode }) {
+export default function HeroSection({ children, hideIntro = false }: { children?: ReactNode; hideIntro?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -72,8 +72,8 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
 
   return (
     <Box>
-      {/* Forest-tinted intro fades left to right, ending before the search card. */}
-      <Box
+      {/* The server page can render the intro copy outside Suspense. */}
+      {!hideIntro && <Box
         backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
         _dark={{ backgroundImage: "none" }}
         pt={{ base: 8, md: 16 }}
@@ -102,7 +102,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
             no stale ads. Free for job seekers, always.
           </Text>
         </Box>
-      </Box>
+      </Box>}
 
       {/* Search card remains on the neutral page background. */}
       <Box bg="background">
