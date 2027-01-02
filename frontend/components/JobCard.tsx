@@ -269,6 +269,8 @@ export default function JobCard({
 
         {hasDetails && (
           <Dialog.Root
+            lazyMount
+            unmountOnExit
             open={detailsOpen}
             onOpenChange={(event) => setDetailsOpen(event.open)}
             placement="center"
@@ -421,7 +423,7 @@ export default function JobCard({
           </HStack>
 
           {hasDetails && (
-            <Collapsible.Root open={open}>
+            <Collapsible.Root open={open} lazyMount>
               <Collapsible.Content>
                 <Box mt={4} pt={4} borderTopWidth="1px" borderColor="line">
                   {techStack.length > 0 && (
