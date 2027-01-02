@@ -5,6 +5,11 @@ const isDev = process.env.NODE_ENV !== "production";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8081";
 
 const nextConfig: NextConfig = {
+  // Import only the Chakra modules each page uses, for a smaller JavaScript bundle.
+  experimental: {
+    optimizePackageImports: ["@chakra-ui/react"],
+  },
+
   // Dev-only: lets any device on a home LAN load dev assets so React hydrates.
   // Wildcards mean a changed DHCP address no longer breaks mobile testing.
   allowedDevOrigins: ["192.168.*.*", "10.0.*.*"],
