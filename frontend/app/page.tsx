@@ -5,12 +5,12 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
 import SocialProof from "@/components/SocialProof";
 import QuickFilterChips from "@/components/QuickFilterChips";
-import FilterSidebar from "@/components/FilterSidebar";
+import DesktopFilters from "@/components/DesktopFilters";
 import MobileFilters from "@/components/MobileFilters";
 import JobList from "@/components/JobList";
 import JobAlertForm from "@/components/JobAlertForm";
 import EmployerPricingPreview from "@/components/EmployerPricingPreview";
-import HomeSkeleton from "@/components/HomeSkeleton";
+import JobListSkeleton from "@/components/JobListSkeleton";
 import JsonLd from "@/components/JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -51,36 +51,40 @@ export default function HomePage() {
       {structuredData.map((data, i) => (
         <JsonLd key={i} data={data} />
       ))}
-      <Suspense fallback={<HomeSkeleton />}>
+      {/* Each part that reads the URL has its own boundary: the rest arrives as real HTML,
+          and React can hydrate in smaller steps instead of one long task. */}
+      <HeroSection>
         {/* Quick-filter chips sit on the hero's forest-green band */}
-        <HeroSection>
+        <Suspense fallback={<Box minH={{ base: "116px", md: "80px" }} />}>
           <QuickFilterChips />
-        </HeroSection>
-        <SocialProof />
-        <Flex id="listings" maxW="1200px" mx="auto" gap={6} px={4} pt={6} pb={10} scrollMarginTop="80px">
-          <Box
-            w="280px"
-            flexShrink={0}
-            display={{ base: "none", md: "block" }}
-            position="sticky"
-            top="80px"
-            alignSelf="flex-start"
-            maxH="calc(100vh - 96px)"
-            overflowY="auto"
-          >
-            <FilterSidebar />
+        </Suspense>
+      </HeroSection>
+      <SocialProof />
+      <Flex id="listings" maxW="1200px" mx="auto" gap={6} px={4} pt={6} pb={10} scrollMarginTop="80px" minH="100vh">
+        <Box
+          w="280px"
+          flexShrink={0}
+          display={{ base: "none", md: "block" }}
+          position="sticky"
+          top="80px"
+          alignSelf="flex-start"
+          maxH="calc(100vh - 96px)"
+          overflowY="auto"
+        >
+          <DesktopFilters />
+        </Box>
+        <Box flex="1" minW={0}>
+          {/* Mobile-only: the sidebar is hidden below md, so filters live in a drawer */}
+          <Box display={{ base: "block", md: "none" }} mb={4}>
+            <MobileFilters />
           </Box>
-          <Box flex="1" minW={0}>
-            {/* Mobile-only: the sidebar is hidden below md, so filters live in a drawer */}
-            <Box display={{ base: "block", md: "none" }} mb={4}>
-              <MobileFilters />
-            </Box>
+          <Suspense fallback={<JobListSkeleton />}>
             <JobList />
-          </Box>
-        </Flex>
-        <JobAlertForm />
-        <EmployerPricingPreview />
-      </Suspense>
+          </Suspense>
+        </Box>
+      </Flex>
+      <JobAlertForm />
+      <EmployerPricingPreview />
     </Box>
   );
 }
