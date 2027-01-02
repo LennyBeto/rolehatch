@@ -4,8 +4,8 @@ import {
   Box, Heading, Text, Input, Button, Flex, HStack, createListCollection,
   Select, Portal,
 } from "@chakra-ui/react";
-import { useState, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 const CATEGORIES = createListCollection({
@@ -32,13 +32,21 @@ const riseIn = (delayMs: number) => ({
 // `children` renders inside the green band (page.tsx passes the quick-filter chips).
 export default function HeroSection({ children, hideIntro = false }: { children?: ReactNode; hideIntro?: boolean }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const [title, setTitle] = useState(searchParams.get("title") ?? "");
-  const [location, setLocation] = useState(searchParams.get("location") ?? "");
-  const [category, setCategory] = useState<string[]>(
-    searchParams.get("category") ? [searchParams.get("category")!] : [""]
-  );
+  // The URL is read after mount instead of through useSearchParams(), which would
+  // keep the whole hero out of the server-rendered HTML and delay first paint.
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [category, setCategory] = useState<string[]>([""]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setTitle(params.get("title") ?? "");
+    setLocation(params.get("location") ?? "");
+    setCategory([params.get("category") ?? ""]);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +54,7 @@ export default function HeroSection({ children, hideIntro = false }: { children?
     // instead of dropping/merging them into the free-text title — folding
     // quick_filter into title reintroduced the broad word-split matching
     // that made the quick filter chips return too many results.
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     params.delete("page");
 
     const combinedTitle = [title, category[0]].filter(Boolean).join(" ");
@@ -72,6 +80,7 @@ export default function HeroSection({ children, hideIntro = false }: { children?
 
   return (
     <Box>
+      {/* Forest-tinted intro fades left to right, ending before the search card. */}
       {/* The server page can render the intro copy outside Suspense. */}
       {!hideIntro && <Box
         backgroundImage="linear-gradient(to right in oklab, {colors.brand.100} 0%, {colors.background} 78%)"
@@ -88,7 +97,6 @@ export default function HeroSection({ children, hideIntro = false }: { children?
             color="text"
             maxW="24ch"
             mb={4}
-            {...riseIn(0)}
           >
             Find Verified Global Tech Jobs, Sourced Directly From Employers
           </Heading>
@@ -96,7 +104,6 @@ export default function HeroSection({ children, hideIntro = false }: { children?
             color="muted"
             fontSize={{ base: "md", md: "lg" }}
             maxW="52ch"
-            {...riseIn(60)}
           >
             PerchRole pulls listings straight from company career pages — no reposts,
             no stale ads. Free for job seekers, always.
@@ -161,7 +168,7 @@ export default function HeroSection({ children, hideIntro = false }: { children?
                 w={{ base: "full", md: "auto" }}
               >
                 <Select.Control>
-                  <Select.Trigger minH="48px" bg="background" borderColor="line" borderRadius="field">
+                  <Select.Trigger aria-label="Category" minH="48px" bg="background" borderColor="line" borderRadius="field">
                     <Select.ValueText placeholder="Category" />
                   </Select.Trigger>
                 </Select.Control>
