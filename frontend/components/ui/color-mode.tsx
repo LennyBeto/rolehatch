@@ -24,7 +24,7 @@ export function ColorModeProvider(props: ThemeProviderProps) {
     <ThemeProvider
       attribute="class"
       disableTransitionOnChange
-      defaultTheme="system"
+      defaultTheme="light"
       enableColorScheme={false}
       {...props}
     />
